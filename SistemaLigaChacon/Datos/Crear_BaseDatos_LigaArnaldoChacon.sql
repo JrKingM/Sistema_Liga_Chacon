@@ -225,6 +225,35 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID(N'dbo.TiposEvento', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.TiposEvento
+    (
+        TipoEventoId SMALLINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_TiposEvento PRIMARY KEY,
+        Codigo VARCHAR(20) NOT NULL,
+        Nombre NVARCHAR(50) NOT NULL,
+        EsSancion BIT NOT NULL CONSTRAINT DF_TiposEvento_EsSancion DEFAULT (0),
+        Activo BIT NOT NULL CONSTRAINT DF_TiposEvento_Activo DEFAULT (1),
+        CONSTRAINT UQ_TiposEvento_Codigo UNIQUE (Codigo)
+    );
+END
+GO
+
+MERGE dbo.TiposEvento AS destino
+USING (VALUES
+    ('GOL', N'Gol', 0),
+    ('AUTOGOL', N'Autogol', 0),
+    ('FALTA', N'Falta', 0),
+    ('AMARILLA', N'Tarjeta amarilla', 1),
+    ('ROJA', N'Tarjeta roja', 1),
+    ('LESION', N'Lesion', 0)
+) AS origen(Codigo, Nombre, EsSancion)
+ON destino.Codigo = origen.Codigo
+WHEN MATCHED THEN UPDATE SET Nombre = origen.Nombre, EsSancion = origen.EsSancion
+WHEN NOT MATCHED THEN INSERT (Codigo, Nombre, EsSancion)
+    VALUES (origen.Codigo, origen.Nombre, origen.EsSancion);
+GO
+
 IF OBJECT_ID(N'dbo.EventosPartido', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.EventosPartido
@@ -233,16 +262,57 @@ BEGIN
         PartidoId INT NOT NULL,
         InscripcionEquipoId INT NOT NULL,
         InscripcionJugadorId INT NOT NULL,
-        Tipo VARCHAR(15) NOT NULL,
+        TipoEventoId SMALLINT NOT NULL,
         Minuto SMALLINT NULL,
         Descripcion NVARCHAR(500) NULL,
         RegistradoEn DATETIME2(0) NOT NULL CONSTRAINT DF_EventosPartido_Fecha DEFAULT (SYSUTCDATETIME()),
         CONSTRAINT FK_EventosPartido_Partidos FOREIGN KEY (PartidoId) REFERENCES dbo.Partidos(PartidoId),
+        CONSTRAINT FK_EventosPartido_TiposEvento FOREIGN KEY (TipoEventoId) REFERENCES dbo.TiposEvento(TipoEventoId),
         CONSTRAINT FK_EventosPartido_JugadorEquipo FOREIGN KEY (InscripcionJugadorId, InscripcionEquipoId) REFERENCES dbo.InscripcionesJugadores(InscripcionJugadorId, InscripcionEquipoId),
-        CONSTRAINT CK_EventosPartido_Tipo CHECK (Tipo IN ('GOL', 'AUTOGOL', 'AMARILLA', 'ROJA', 'LESION')),
         CONSTRAINT CK_EventosPartido_Minuto CHECK (Minuto IS NULL OR Minuto BETWEEN 0 AND 120)
     );
 END
+GO
+
+/* Migra eventos existentes de texto a la clave foranea del catalogo. */
+IF COL_LENGTH(N'dbo.EventosPartido', N'TipoEventoId') IS NULL
+    ALTER TABLE dbo.EventosPartido ADD TipoEventoId SMALLINT NULL;
+GO
+
+IF COL_LENGTH(N'dbo.EventosPartido', N'Tipo') IS NOT NULL
+BEGIN
+    EXEC(N'UPDATE ep
+          SET TipoEventoId = te.TipoEventoId
+          FROM dbo.EventosPartido ep
+          INNER JOIN dbo.TiposEvento te ON te.Codigo = ep.Tipo
+          WHERE ep.TipoEventoId IS NULL;');
+END
+GO
+
+IF EXISTS (SELECT 1 FROM dbo.EventosPartido WHERE TipoEventoId IS NULL)
+    THROW 50020, 'Hay eventos con un tipo que no existe en dbo.TiposEvento; revisa esos registros antes de continuar.', 1;
+GO
+
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.EventosPartido') AND name = N'TipoEventoId' AND is_nullable = 1)
+    ALTER TABLE dbo.EventosPartido ALTER COLUMN TipoEventoId SMALLINT NOT NULL;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_EventosPartido_TiposEvento')
+    ALTER TABLE dbo.EventosPartido ADD CONSTRAINT FK_EventosPartido_TiposEvento
+        FOREIGN KEY (TipoEventoId) REFERENCES dbo.TiposEvento(TipoEventoId);
+GO
+
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.EventosPartido') AND name = N'CK_EventosPartido_Tipo')
+    ALTER TABLE dbo.EventosPartido DROP CONSTRAINT CK_EventosPartido_Tipo;
+GO
+
+/* Elimina temporalmente la vista dependiente del campo de texto antiguo. */
+IF OBJECT_ID(N'dbo.vw_Goleadores', N'V') IS NOT NULL
+    DROP VIEW dbo.vw_Goleadores;
+GO
+
+IF COL_LENGTH(N'dbo.EventosPartido', N'Tipo') IS NOT NULL
+    ALTER TABLE dbo.EventosPartido DROP COLUMN Tipo;
 GO
 
 IF OBJECT_ID(N'dbo.EstadisticasPorteroPartido', N'U') IS NULL
@@ -286,7 +356,9 @@ BEGIN
     (
         UsuarioId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Usuarios PRIMARY KEY,
         NombreUsuario NVARCHAR(60) NOT NULL,
+        CorreoElectronico NVARCHAR(254) NULL,
         NombreMostrar NVARCHAR(120) NOT NULL,
+        AvatarUrl NVARCHAR(260) NULL,
         PasswordHash NVARCHAR(255) NOT NULL,
         Rol VARCHAR(15) NOT NULL,
         Activo BIT NOT NULL CONSTRAINT DF_Usuarios_Activo DEFAULT (1),
@@ -295,6 +367,39 @@ BEGIN
         CONSTRAINT CK_Usuarios_Rol CHECK (Rol IN ('ADMINISTRADOR', 'USUARIO', 'JUGADOR'))
     );
 END
+GO
+
+IF OBJECT_ID(N'dbo.CodigosAccesoAdministrativo', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.CodigosAccesoAdministrativo
+    (
+        CodigoId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_CodigosAccesoAdministrativo PRIMARY KEY,
+        UsuarioId INT NOT NULL,
+        CodigoHash BINARY(32) NOT NULL,
+        ExpiraEn DATETIME2(0) NOT NULL,
+        UsadoEn DATETIME2(0) NULL,
+        CreadoEn DATETIME2(0) NOT NULL CONSTRAINT DF_CodigosAccesoAdministrativo_CreadoEn DEFAULT(SYSUTCDATETIME()),
+        CONSTRAINT FK_CodigosAccesoAdministrativo_Usuarios FOREIGN KEY(UsuarioId) REFERENCES dbo.Usuarios(UsuarioId) ON DELETE CASCADE
+    );
+    CREATE INDEX IX_CodigosAccesoAdministrativo_Usuario ON dbo.CodigosAccesoAdministrativo(UsuarioId, ExpiraEn);
+END;
+GO
+
+IF COL_LENGTH(N'dbo.Usuarios', N'CorreoElectronico') IS NULL
+    ALTER TABLE dbo.Usuarios ADD CorreoElectronico NVARCHAR(254) NULL;
+GO
+
+IF COL_LENGTH(N'dbo.Usuarios', N'AvatarUrl') IS NULL
+    ALTER TABLE dbo.Usuarios ADD AvatarUrl NVARCHAR(260) NULL;
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.Usuarios')
+      AND name = N'UX_Usuarios_CorreoElectronico')
+    CREATE UNIQUE INDEX UX_Usuarios_CorreoElectronico
+        ON dbo.Usuarios (CorreoElectronico)
+        WHERE CorreoElectronico IS NOT NULL;
 GO
 
 /*
@@ -337,7 +442,25 @@ GO
 
 ALTER TABLE dbo.Usuarios
 ADD CONSTRAINT CK_Usuarios_Rol
-CHECK (Rol IN ('SUPERADMINISTRADOR', 'ADMINISTRADOR', 'USUARIO'));
+CHECK (Rol IN ('SUPERADMINISTRADOR', 'ADMINISTRADOR', 'REPRESENTANTE', 'USUARIO'));
+GO
+
+IF COL_LENGTH(N'dbo.Usuarios', N'EquipoId') IS NULL
+    ALTER TABLE dbo.Usuarios ADD EquipoId INT NULL;
+GO
+ALTER TABLE dbo.Usuarios DROP CONSTRAINT CK_Usuarios_Rol;
+ALTER TABLE dbo.Usuarios ADD CONSTRAINT CK_Usuarios_Rol
+CHECK ((Rol IN ('SUPERADMINISTRADOR','ADMINISTRADOR','USUARIO') AND EquipoId IS NULL)
+    OR (Rol='REPRESENTANTE' AND EquipoId IS NOT NULL));
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name=N'FK_Usuarios_Equipos')
+    ALTER TABLE dbo.Usuarios ADD CONSTRAINT FK_Usuarios_Equipos FOREIGN KEY (EquipoId) REFERENCES dbo.Equipos(EquipoId);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.Usuarios') AND name=N'UX_Usuarios_RolUnico')
+    CREATE UNIQUE INDEX UX_Usuarios_RolUnico ON dbo.Usuarios(Rol) WHERE Rol IN ('SUPERADMINISTRADOR','ADMINISTRADOR');
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.Usuarios') AND name=N'UX_Usuarios_RepresentanteActivoEquipo')
+    CREATE UNIQUE INDEX UX_Usuarios_RepresentanteActivoEquipo ON dbo.Usuarios(EquipoId) WHERE Rol='REPRESENTANTE' AND Activo=1;
 GO
 
 IF COL_LENGTH(N'dbo.CheckIns', N'MarcadoPorUsuarioId') IS NOT NULL
@@ -497,6 +620,7 @@ AS
            e.EquipoId, e.Nombre AS Equipo,
            COUNT_BIG(*) AS Goles
     FROM dbo.EventosPartido ev
+    INNER JOIN dbo.TiposEvento te ON te.TipoEventoId = ev.TipoEventoId
     INNER JOIN dbo.Partidos p ON p.PartidoId = ev.PartidoId AND p.Estado = 'FINALIZADO'
     INNER JOIN dbo.Competencias c ON c.CompetenciaId = p.CompetenciaId
     INNER JOIN dbo.Categorias ca ON ca.CategoriaId = c.CategoriaId
@@ -504,7 +628,7 @@ AS
     INNER JOIN dbo.Jugadores j ON j.JugadorId = ij.JugadorId
     INNER JOIN dbo.EquipoInscripciones ei ON ei.InscripcionEquipoId = ij.InscripcionEquipoId
     INNER JOIN dbo.Equipos e ON e.EquipoId = ei.EquipoId
-    WHERE ev.Tipo = 'GOL'
+    WHERE te.Codigo = 'GOL'
     GROUP BY c.CompetenciaId, c.TemporadaId, ca.Nombre, j.JugadorId, j.Nombres, j.Apellidos, e.EquipoId, e.Nombre;
 GO
 

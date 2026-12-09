@@ -19,7 +19,31 @@ namespace SistemaLigaChacon.Vistas
             // El formulario de archivo solo se muestra a administradores.
             pnlAdmin.Visible = EsAdministrador;
             pnlNoAdmin.Visible = !EsAdministrador;
+            if (!IsPostBack && EsAdministrador)
+            {
+                try
+                {
+                    CargarTemporadas();
+                    CargarEquipos();
+                }
+                catch (Exception)
+                {
+                    lblAviso.Text = "No se pudieron cargar las temporadas y equipos. Verifica la conexion a la base de datos.";
+                    lblAviso.CssClass = "alert alert-danger d-block";
+                    lblAviso.Visible = true;
+                }
+            }
             CargarCampeones();
+        }
+
+        protected void ddlTemporada_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            CargarEquipos();
+        }
+
+        protected void ddlCategoria_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            CargarEquipos();
         }
 
         protected void btnGuardar_Click(object sender, EventArgs e)
@@ -31,8 +55,10 @@ namespace SistemaLigaChacon.Vistas
                 return;
             }
 
-            var temporada = (txtTemporada.Text ?? String.Empty).Trim();
-            var equipo = (txtEquipo.Text ?? String.Empty).Trim();
+            var temporada = ddlTemporada.SelectedValue;
+            var equipo = ddlEquipo.SelectedItem == null || ddlEquipo.SelectedValue.Length == 0
+                ? String.Empty
+                : ddlEquipo.SelectedItem.Text;
             var portero = (txtPortero.Text ?? String.Empty).Trim();
             var goleador = (txtGoleador.Text ?? String.Empty).Trim();
             var categoria = ddlCategoria.SelectedValue;
@@ -60,11 +86,38 @@ namespace SistemaLigaChacon.Vistas
                 return;
             }
 
-            txtEquipo.Text = String.Empty;
             txtPortero.Text = String.Empty;
             txtGoleador.Text = String.Empty;
             MostrarMensaje("Campeon archivado correctamente.", false);
             CargarCampeones();
+        }
+
+        private void CargarTemporadas()
+        {
+            ddlTemporada.DataSource = CampeonRepository.ObtenerTemporadasDisponibles();
+            ddlTemporada.DataTextField = "Nombre";
+            ddlTemporada.DataValueField = "Nombre";
+            ddlTemporada.DataBind();
+        }
+
+        private void CargarEquipos()
+        {
+            ddlEquipo.Items.Clear();
+            if (String.IsNullOrWhiteSpace(ddlTemporada.SelectedValue))
+            {
+                ddlEquipo.Items.Add(new System.Web.UI.WebControls.ListItem(
+                    "Selecciona temporada y categoria", String.Empty));
+                return;
+            }
+
+            var equipos = CampeonRepository.ObtenerEquiposParticipantes(
+                ddlTemporada.SelectedValue, ddlCategoria.SelectedValue);
+            ddlEquipo.DataSource = equipos;
+            ddlEquipo.DataTextField = "Nombre";
+            ddlEquipo.DataValueField = "InscripcionEquipoId";
+            ddlEquipo.DataBind();
+            ddlEquipo.Items.Insert(0, new System.Web.UI.WebControls.ListItem(
+                equipos.Rows.Count == 0 ? "No hay equipos inscritos" : "Selecciona el equipo campeon", String.Empty));
         }
 
         private void CargarCampeones()

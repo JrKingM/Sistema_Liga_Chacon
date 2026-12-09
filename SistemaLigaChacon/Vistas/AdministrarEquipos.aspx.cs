@@ -3,6 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Data.SqlClient;
 using SistemaLigaChacon.Datos;
 using SistemaLigaChacon.Logica;
 
@@ -17,7 +18,7 @@ namespace SistemaLigaChacon.Vistas
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!SeguridadWeb.RequerirAdministrador(this)) return;
+            if (!SeguridadWeb.RequerirGestionEquipo(this)) return;
 
             if (!IsPostBack)
             {
@@ -27,10 +28,11 @@ namespace SistemaLigaChacon.Vistas
             }
         }
 
-        protected void ddlCategoria_SelectedIndexChanged(
+        protected void ddlFiltroCategoria_SelectedIndexChanged(
             object sender,
             EventArgs e)
         {
+            ddlCategoria.SelectedValue = ddlFiltroCategoria.SelectedValue;
             CargarEquipos();
             CargarEquiposParaPlantilla();
         }
@@ -42,12 +44,32 @@ namespace SistemaLigaChacon.Vistas
             CargarPlantilla();
         }
 
+        protected void gvEquipos_RowDataBound(
+            object sender,
+            System.Web.UI.WebControls.GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType != System.Web.UI.WebControls.DataControlRowType.DataRow) return;
+            var datos = e.Row.DataItem as DataRowView;
+            if (datos == null) return;
+            e.Row.CssClass = (e.Row.CssClass + " fila-equipo-editable").Trim();
+            e.Row.Attributes["title"] = "Toca esta fila para editar el equipo";
+            e.Row.Attributes["data-equipo-id"] = Convert.ToString(datos["EquipoId"]);
+            e.Row.Attributes["data-competencia-id"] = Convert.ToString(datos["CompetenciaId"]);
+            e.Row.Attributes["data-categoria"] = Convert.ToString(datos["Categoria"]);
+            e.Row.Attributes["data-codigo"] = Convert.ToString(datos["Codigo"]);
+            e.Row.Attributes["data-nombre"] = Convert.ToString(datos["Nombre"]);
+            e.Row.Attributes["data-representante"] = Convert.ToString(datos["Representante"]);
+            e.Row.Attributes["data-telefono"] = Convert.ToString(datos["Telefono"]);
+            e.Row.Attributes["data-estado"] = Convert.ToString(datos["Estado"]);
+        }
+
         protected void btnCrear_Click(object sender, EventArgs e)
         {
-            if (!SeguridadWeb.RequerirAdministrador(this)) return;
+            if (!SeguridadWeb.RequerirGestionEquipo(this)) return;
+            if (!SeguridadWeb.EsSuperadministrador(Session)) { MostrarMensaje("Solo el superadministrador puede crear equipos.", true); return; }
 
-            int categoriaId;
-            if (!Int32.TryParse(ddlCategoria.SelectedValue, out categoriaId))
+            int competenciaId;
+            if (!Int32.TryParse(ddlCategoria.SelectedValue, out competenciaId))
             {
                 MostrarMensaje(
                     "No hay una competencia activa para seleccionar.",
@@ -66,17 +88,21 @@ namespace SistemaLigaChacon.Vistas
                     txtRepresentante.Text,
                     txtTelefono.Text,
                     logoUrl,
-                    categoriaId);
+                    competenciaId,
+                    ddlEstadoNuevo.SelectedValue);
                 equipoCreado = true;
 
                 txtCodigo.Text = String.Empty;
                 txtNombre.Text = String.Empty;
                 txtRepresentante.Text = String.Empty;
                 txtTelefono.Text = String.Empty;
+                ddlEstadoNuevo.SelectedValue = "ACTIVO";
 
                 MostrarMensaje("El equipo se agrego a la competencia.", false);
                 CargarEquipos();
                 CargarEquiposParaPlantilla();
+                ClientScript.RegisterStartupScript(GetType(), "cerrarModalEquipo",
+                    "var modal=document.getElementById('modalEquipo');if(modal)bootstrap.Modal.getOrCreateInstance(modal).hide();", true);
             }
             catch (ArgumentException ex)
             {
@@ -93,16 +119,72 @@ namespace SistemaLigaChacon.Vistas
             }
         }
 
+        protected void btnGuardarEdicion_Click(object sender, EventArgs e)
+        {
+            if (!SeguridadWeb.RequerirGestionEquipo(this)) return;
+
+            int equipoId;
+            int competenciaId;
+            if (!Int32.TryParse(hfEquipoEditarId.Value, out equipoId) ||
+                !Int32.TryParse(hfCompetenciaEquipo.Value, out competenciaId))
+            {
+                MostrarMensaje("Selecciona un equipo de la lista antes de guardar.", true);
+                return;
+            }
+
+            string imagenGuardada = null;
+            bool guardado = false;
+            try
+            {
+                if (SeguridadWeb.EsRepresentante(Session) && !UsuarioRepository.RepresentanteEsEquipo(Convert.ToInt32(Session["UsuarioId"]), equipoId))
+                    throw new ArgumentException("Solo puedes editar tu equipo asignado.");
+                string logoUrl = GuardarOValidarEscudo(fuLogoEditar, out imagenGuardada);
+                EquiposAdministracionRepository.ActualizarContactoEquipo(
+                    equipoId, competenciaId, txtCodigoEditar.Text, txtNombreEditar.Text,
+                    txtRepresentanteEditar.Text, txtTelefonoEditar.Text, logoUrl,
+                    ddlEstadoEditar.SelectedValue);
+                guardado = true;
+                hfEquipoEditarId.Value = String.Empty;
+                hfCompetenciaEquipo.Value = String.Empty;
+                MostrarMensaje("Se actualizaron los datos del equipo.", false);
+                CargarEquipos();
+                CargarEquiposParaPlantilla();
+                ClientScript.RegisterStartupScript(GetType(), "ocultarEdicionEquipo",
+                    "var panel=document.getElementById('panelEditarEquipo');if(panel)panel.style.display='none';", true);
+            }
+            catch (ArgumentException ex)
+            {
+                BorrarImagenSiFallo(imagenGuardada, guardado);
+                MostrarMensaje(ex.Message, true);
+                ClientScript.RegisterStartupScript(GetType(), "mostrarEdicionEquipo",
+                    "var panel=document.getElementById('panelEditarEquipo');if(panel)panel.style.display='block';", true);
+            }
+            catch (Exception)
+            {
+                BorrarImagenSiFallo(imagenGuardada, guardado);
+                MostrarMensaje("No se pudieron guardar los cambios. Revisa que el codigo no este asignado a otro equipo.", true);
+                ClientScript.RegisterStartupScript(GetType(), "mostrarEdicionEquipo",
+                    "var panel=document.getElementById('panelEditarEquipo');if(panel)panel.style.display='block';", true);
+            }
+        }
+
         // Guarda el escudo seleccionado desde el dispositivo despues de validar el archivo.
         private string GuardarOValidarEscudo(out string rutaGuardada)
         {
+            return GuardarOValidarEscudo(fuLogo, out rutaGuardada);
+        }
+
+        private string GuardarOValidarEscudo(
+            System.Web.UI.WebControls.FileUpload carga,
+            out string rutaGuardada)
+        {
             rutaGuardada = null;
-            if (!fuLogo.HasFile)
+            if (!carga.HasFile)
                 return null;
 
             const int tamanoMaximo = 3 * 1024 * 1024;
-            if (fuLogo.PostedFile.ContentLength <= 0 ||
-                fuLogo.PostedFile.ContentLength > tamanoMaximo)
+            if (carga.PostedFile.ContentLength <= 0 ||
+                carga.PostedFile.ContentLength > tamanoMaximo)
             {
                 throw new ArgumentException(
                     "La imagen debe pesar mas de 0 y como maximo 3 MB.");
@@ -111,7 +193,7 @@ namespace SistemaLigaChacon.Vistas
             byte[] contenido;
             using (var memoria = new MemoryStream())
             {
-                fuLogo.PostedFile.InputStream.CopyTo(memoria);
+                carga.PostedFile.InputStream.CopyTo(memoria);
                 contenido = memoria.ToArray();
             }
 
@@ -159,7 +241,7 @@ namespace SistemaLigaChacon.Vistas
 
         protected void btnAgregarJugador_Click(object sender, EventArgs e)
         {
-            if (!SeguridadWeb.RequerirAdministrador(this)) return;
+            if (!SeguridadWeb.RequerirGestionEquipo(this)) return;
 
             int inscripcionEquipoId;
             short dorsal;
@@ -185,6 +267,8 @@ namespace SistemaLigaChacon.Vistas
 
             try
             {
+                if (SeguridadWeb.EsRepresentante(Session) && !UsuarioRepository.RepresentanteEsDelEquipo(Convert.ToInt32(Session["UsuarioId"]), inscripcionEquipoId))
+                    throw new ArgumentException("Solo puedes agregar jugadores a tu equipo asignado.");
                 EquiposAdministracionRepository.AgregarJugador(
                     txtNombresJugador.Text,
                     txtApellidosJugador.Text,
@@ -201,6 +285,12 @@ namespace SistemaLigaChacon.Vistas
             {
                 MostrarMensaje(ex.Message, true);
             }
+            catch (SqlException ex)
+            {
+                MostrarMensaje(ex.Number == 50014
+                    ? "Ese dorsal ya está registrado en este equipo. Elige otro número."
+                    : "No se pudo agregar el jugador a la plantilla.", true);
+            }
             catch (Exception)
             {
                 MostrarMensaje(
@@ -215,30 +305,35 @@ namespace SistemaLigaChacon.Vistas
                 EquiposAdministracionRepository.ObtenerCategoriasActivas();
             ddlCategoria.DataSource = categorias;
             ddlCategoria.DataTextField = "Descripcion";
-            ddlCategoria.DataValueField = "CategoriaId";
+            ddlCategoria.DataValueField = "CompetenciaId";
             ddlCategoria.DataBind();
+            ddlFiltroCategoria.DataSource = categorias;
+            ddlFiltroCategoria.DataTextField = "Descripcion";
+            ddlFiltroCategoria.DataValueField = "CompetenciaId";
+            ddlFiltroCategoria.DataBind();
             btnCrear.Enabled = categorias.Rows.Count > 0;
         }
 
         private void CargarEquipos()
         {
-            int categoriaId;
-            if (!Int32.TryParse(ddlCategoria.SelectedValue, out categoriaId))
+            int competenciaId;
+            if (!Int32.TryParse(ddlFiltroCategoria.SelectedValue, out competenciaId))
             {
                 gvEquipos.DataSource = null;
                 gvEquipos.DataBind();
                 return;
             }
 
-            gvEquipos.DataSource =
-                EquiposAdministracionRepository.ObtenerEquipos(categoriaId);
+            DataTable equipos = EquiposAdministracionRepository.ObtenerEquipos(competenciaId);
+            if (SeguridadWeb.EsRepresentante(Session)) { var vista = new DataView(equipos); vista.RowFilter = "EquipoId = " + Convert.ToInt32(Session["EquipoId"]); gvEquipos.DataSource = vista; }
+            else gvEquipos.DataSource = equipos;
             gvEquipos.DataBind();
         }
 
         private void CargarEquiposParaPlantilla()
         {
-            int categoriaId;
-            if (!Int32.TryParse(ddlCategoria.SelectedValue, out categoriaId))
+            int competenciaId;
+            if (!Int32.TryParse(ddlFiltroCategoria.SelectedValue, out competenciaId))
             {
                 ddlEquipoPlantilla.Items.Clear();
                 gvPlantilla.DataSource = null;
@@ -246,9 +341,8 @@ namespace SistemaLigaChacon.Vistas
                 return;
             }
 
-            ddlEquipoPlantilla.DataSource =
-                EquiposAdministracionRepository
-                    .ObtenerInscripcionesEquipo(categoriaId);
+            DataTable inscripciones = EquiposAdministracionRepository.ObtenerInscripcionesEquipo(competenciaId, SeguridadWeb.EsRepresentante(Session) ? Convert.ToInt32(Session["EquipoId"]) : 0);
+            ddlEquipoPlantilla.DataSource = inscripciones;
             ddlEquipoPlantilla.DataTextField = "Nombre";
             ddlEquipoPlantilla.DataValueField = "InscripcionEquipoId";
             ddlEquipoPlantilla.DataBind();
@@ -264,6 +358,12 @@ namespace SistemaLigaChacon.Vistas
             {
                 gvPlantilla.DataSource = null;
                 gvPlantilla.DataBind();
+                return;
+            }
+
+            if (SeguridadWeb.EsRepresentante(Session) && !UsuarioRepository.RepresentanteEsDelEquipo(Convert.ToInt32(Session["UsuarioId"]), inscripcionEquipoId))
+            {
+                gvPlantilla.DataSource = null; gvPlantilla.DataBind();
                 return;
             }
 

@@ -83,6 +83,15 @@
     <Content Include="Images\LogoCDI.jpeg" />
     <Content Include="Images\LogoRG.jpeg" />
     <Content Include="Images\LogoSPFC.jpeg" />
+    <Content Include="Images\estadio.jpg" />
+    <Content Include="Vistas\Acceso.aspx" />
+    <Compile Include="Vistas\Acceso.aspx.cs">
+      <DependentUpon>Acceso.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\Acceso.aspx.designer.cs">
+      <DependentUpon>Acceso.aspx</DependentUpon>
+    </Compile>
     <Content Include="Vistas\css\adminlte-colors-v3.css" />
     <Content Include="Vistas\css\adminlte-colors-v3.min.css" />
     <Content Include="Vistas\css\adminlte-colors-v3.rtl.css" />
@@ -100,11 +109,30 @@
     <Content Include="Vistas\css\adminlte-select2.rtl.css" />
     <Content Include="Vistas\css\adminlte-select2.rtl.min.css" />
     <Content Include="Vistas\css\adminlte.css" />
+    <Content Include="Vistas\css\liga-responsive.css" />
     <Content Include="Vistas\css\adminlte.min.css" />
+    <Content Include="Documentos\Manual_Usuario.pdf" />
+    <Content Include="Documentos\Manual_Administrador.pdf" />
+    <None Include="Documentos\Entregables_Finales\README_ENTREGABLES.md" />
+    <None Include="Documentos\Entregables_Finales\Diccionario_BaseDatos_Final.pdf" />
+    <None Include="Documentos\Entregables_Finales\Script_BD_Hosting_SmarterASP.sql" />
+    <None Include="Documentos\Entregables_Finales\Informe_Final_APA7.pdf" />
+    <None Include="Documentos\Entregables_Finales\Informe_Final_APA7.html" />
+    <None Include="Documentos\Entregables_Finales\Evidencia_Desarrollo_Calendario.png" />
+    <None Include="Documentos\Entregables_Finales\Evidencia_Desarrollo_Alineaciones.png" />
+    <None Include="Documentos\Entregables_Finales\Evidencia_Reunion_Directiva.jpeg" />
     <Content Include="Vistas\css\adminlte.rtl.css" />
     <Content Include="Vistas\css\adminlte.rtl.min.css" />
     <Content Include="Vistas\Home.aspx" />
     <Content Include="Vistas\Equipos.aspx" />
+    <Content Include="Vistas\Equipo.aspx" />
+    <Compile Include="Vistas\Equipo.aspx.cs">
+      <DependentUpon>Equipo.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\Equipo.aspx.designer.cs">
+      <DependentUpon>Equipo.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Vistas\Equipos.aspx.cs">
       <DependentUpon>Equipos.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -120,14 +148,39 @@
     <Compile Include="Vistas\Posiciones.aspx.designer.cs">
       <DependentUpon>Posiciones.aspx</DependentUpon>
     </Compile>
+    <Content Include="Vistas\PartidosResultados.aspx" />
+    <Compile Include="Vistas\PartidosResultados.aspx.cs">
+      <DependentUpon>PartidosResultados.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\PartidosResultados.aspx.designer.cs">
+      <DependentUpon>PartidosResultados.aspx</DependentUpon>
+    </Compile>
     <Content Include="Vistas\Campeones.aspx" />
-    <Content Include="Vistas\Acceso.aspx" />
     <Content Include="Vistas\AdministrarPartidos.aspx" />
-    <Compile Include="Vistas\AdministrarPartidos.aspx.cs"><DependentUpon>AdministrarPartidos.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
-    <Compile Include="Vistas\AdministrarPartidos.aspx.designer.cs"><DependentUpon>AdministrarPartidos.aspx</DependentUpon></Compile>
+    <Compile Include="Vistas\AdministrarPartidos.aspx.cs">
+      <DependentUpon>AdministrarPartidos.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\AdministrarPartidos.aspx.designer.cs">
+      <DependentUpon>AdministrarPartidos.aspx</DependentUpon>
+    </Compile>
     <Content Include="Vistas\AdministrarUsuarios.aspx" />
-    <Compile Include="Vistas\AdministrarUsuarios.aspx.cs"><DependentUpon>AdministrarUsuarios.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
-    <Compile Include="Vistas\AdministrarUsuarios.aspx.designer.cs"><DependentUpon>AdministrarUsuarios.aspx</DependentUpon></Compile>
+    <Compile Include="Vistas\AdministrarUsuarios.aspx.cs">
+      <DependentUpon>AdministrarUsuarios.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\AdministrarUsuarios.aspx.designer.cs">
+      <DependentUpon>AdministrarUsuarios.aspx</DependentUpon>
+    </Compile>
+    <Content Include="Vistas\Perfil.aspx" />
+    <Compile Include="Vistas\Perfil.aspx.cs">
+      <DependentUpon>Perfil.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\Perfil.aspx.designer.cs">
+      <DependentUpon>Perfil.aspx</DependentUpon>
+    </Compile>
     <Content Include="Vistas\AdministrarEquipos.aspx" />
     <Compile Include="Vistas\AdministrarEquipos.aspx.cs">
       <DependentUpon>AdministrarEquipos.aspx</DependentUpon>
@@ -152,11 +205,29 @@
     <Compile Include="Vistas\Alineaciones.aspx.designer.cs">
       <DependentUpon>Alineaciones.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Vistas\Acceso.aspx.cs"><DependentUpon>Acceso.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
-    <Compile Include="Vistas\Acceso.aspx.designer.cs"><DependentUpon>Acceso.aspx</DependentUpon></Compile>
+    <Content Include="Vistas\Ayuda.aspx" />
+    <Compile Include="Vistas\Ayuda.aspx.cs">
+      <DependentUpon>Ayuda.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\Ayuda.aspx.designer.cs">
+      <DependentUpon>Ayuda.aspx</DependentUpon>
+    </Compile>
+    <Content Include="Vistas\Error.aspx" />
+    <Compile Include="Vistas\Error.aspx.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Vistas\Error.aspx.designer.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
     <Content Include="App_Data\web.config" />
     <Content Include="Datos\Crear_BaseDatos_LigaArnaldoChacon.sql" />
     <Content Include="Datos\Actualizar_Roles_LigaArnaldoChacon.sql" />
+    <Content Include="Datos\Actualizar_InformacionClubes.sql" />
+    <Content Include="Datos\Actualizar_Correo_Usuarios.sql" />
+    <Content Include="Datos\Actualizar_Perfil_Usuarios.sql" />
+    <Content Include="Datos\Migracion_Usuarios_Representantes.sql" />
     <Content Include="Vistas\js\adminlte.esm.js" />
     <Content Include="Vistas\js\adminlte.esm.min.js" />
     <Content Include="Vistas\js\adminlte.js" />
@@ -176,6 +247,12 @@
     <Compile Include="Logica\SeguridadWeb.cs" />
     <Compile Include="Logica\CampeonTemporada.cs" />
     <Compile Include="Datos\CampeonRepository.cs" />
+    <Compile Include="Datos\ControlAccesoRepository.cs" />
+    <Compile Include="Datos\BitacoraRepository.cs" />
+    <Compile Include="Datos\ValoracionRepository.cs" />
+    <Compile Include="Logica\CorreoRecuperacion.cs" />
+    <Content Include="Datos\Actualizar_Seguridad_Valoraciones.sql" />
+    <Content Include="Datos\Actualizar_Formaciones_Alineaciones.sql" />
     <Compile Include="Vistas\Home.aspx.cs">
       <DependentUpon>Home.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -226,6 +303,11 @@
     <Content Include="Vistas\js\adminlte.js.map" />
     <Content Include="Vistas\js\adminlte.min.js.map" />
     <Content Include="Vistas\Plantilla.Master" />
+    <None Include="Properties\PublishProfiles\IISProfile.pubxml" />
+    <None Include="Properties\PublishProfiles\ligachacon-001-site1 - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\ligachacon-001-site1 - Web Deploy.pubxml" />
+    <None Include="Properties\PublishProfiles\reymonje19-001-site1 - FTP.pubxml" />
+    <None Include="Properties\PublishProfiles\reymonje19-001-site1 - Web Deploy.pubxml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

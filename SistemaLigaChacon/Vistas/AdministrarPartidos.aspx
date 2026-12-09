@@ -1,4 +1,4 @@
-<%@ Page Title="Administrar partidos | Liga Arnaldo Chacon Soto" Language="C#" MasterPageFile="~/Vistas/Plantilla.Master" AutoEventWireup="true" CodeBehind="AdministrarPartidos.aspx.cs" Inherits="SistemaLigaChacon.Vistas.AdministrarPartidos" %>
+﻿<%@ Page Title="Administrar partidos | Liga Arnaldo Chacon Soto" Language="C#" MasterPageFile="~/Vistas/Plantilla.Master" AutoEventWireup="true" CodeBehind="AdministrarPartidos.aspx.cs" Inherits="SistemaLigaChacon.Vistas.AdministrarPartidos" %>
 
 <asp:Content ID="HeadContent" ContentPlaceHolderID="head" runat="server">
     <meta name="robots" content="noindex, nofollow" />
@@ -50,8 +50,8 @@
                         <div class="col-12">
                             <asp:HiddenField ID="hfPartidoEditarId" runat="server" />
                             <asp:HiddenField ID="hfVersionEdicion" runat="server" />
-                            <asp:Button ID="btnCrearPartido" runat="server" Text="Guardar partido" CssClass="btn btn-primary" OnClick="btnCrearPartido_Click" />
-                            <asp:Button ID="btnActualizarPartido" runat="server" Text="Guardar cambios" CssClass="btn btn-warning" OnClick="btnActualizarPartido_Click" Visible="false" />
+                            <asp:Button ID="btnCrearPartido" runat="server" Text="Guardar partido" CssClass="btn btn-primary" OnClick="btnCrearPartido_Click" OnClientClick="return confirm('Guardar este partido programado?');" />
+                            <asp:Button ID="btnActualizarPartido" runat="server" Text="Guardar cambios" CssClass="btn btn-warning" OnClick="btnActualizarPartido_Click" OnClientClick="return confirm('Guardar los cambios de programacion?');" Visible="false" />
                             <asp:Button ID="btnCancelarEdicion" runat="server" Text="Cancelar edicion" CssClass="btn btn-outline-secondary ms-2" OnClick="btnCancelarEdicion_Click" CausesValidation="false" Visible="false" />
                         </div>
                     </div>
@@ -83,7 +83,7 @@
                             <asp:TemplateField HeaderText="Accion">
                                 <ItemTemplate>
                                     <div class="d-flex flex-column gap-1">
-                                        <asp:Button ID="btnGuardarResultado" runat="server" Text="Guardar resultado" CssClass="btn btn-sm btn-success text-nowrap" CommandName="GuardarResultado" CommandArgument='<%# Eval("PartidoId") %>' CausesValidation="false" />
+                                        <asp:Button ID="btnGuardarResultado" runat="server" Text="Guardar resultado" CssClass="btn btn-sm btn-success text-nowrap" CommandName="GuardarResultado" CommandArgument='<%# Eval("PartidoId") %>' CausesValidation="false" OnClientClick="return confirm('Guardar o corregir este resultado?');" />
                                         <asp:Button ID="btnEditarProgramacion" runat="server" Text="Editar" CssClass="btn btn-sm btn-outline-primary" CommandName="EditarProgramacion" CommandArgument='<%# Eval("PartidoId") %>' CausesValidation="false" Visible='<%# Convert.ToString(Eval("Estado")) == "PENDIENTE" %>' />
                                         <asp:Button ID="btnEliminarPartido" runat="server" Text="Eliminar" CssClass="btn btn-sm btn-outline-danger" CommandName="EliminarPartido" CommandArgument='<%# Eval("PartidoId") %>' CausesValidation="false" OnClientClick="return confirm('Eliminar este partido pendiente?');" Visible='<%# Convert.ToString(Eval("Estado")) == "PENDIENTE" %>' />
                                     </div>

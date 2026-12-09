@@ -57,7 +57,7 @@ namespace SistemaLigaChacon.Vistas
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtTemporada;
+        protected global::System.Web.UI.WebControls.DropDownList ddlTemporada;
 
         /// <summary>
         /// Control ddlCategoria.
@@ -75,7 +75,7 @@ namespace SistemaLigaChacon.Vistas
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEquipo;
+        protected global::System.Web.UI.WebControls.DropDownList ddlEquipo;
 
         /// <summary>
         /// Control txtGoleador.

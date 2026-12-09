@@ -1,4 +1,4 @@
-//------------------------------------------------------------------------------
+﻿//------------------------------------------------------------------------------
 // <generado automáticamente>
 //     Este código fue generado por una herramienta.
 //
@@ -41,6 +41,8 @@ namespace SistemaLigaChacon.Vistas
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtUsuario;
 
+        protected global::System.Web.UI.WebControls.TextBox txtCorreoCuenta;
+
         /// <summary>
         /// Control txtContrasena.
         /// </summary>
@@ -59,6 +61,9 @@ namespace SistemaLigaChacon.Vistas
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddlRol;
 
+        /// <summary>Selector del equipo vinculado al representante.</summary>
+        protected global::System.Web.UI.WebControls.DropDownList ddlEquipoCuenta;
+
         /// <summary>
         /// Control btnCrear.
         /// </summary>
@@ -76,5 +81,16 @@ namespace SistemaLigaChacon.Vistas
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvUsuarios;
+
+        /// <summary>
+        /// Control gvBitacora.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvBitacora;
+
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlBitacora;
     }
 }

@@ -7,7 +7,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title><%: String.IsNullOrWhiteSpace(Page.Title) ? "Liga Arnaldo Chacon Soto" : Page.Title %></title>
     <meta name="description" content="<%: String.IsNullOrWhiteSpace(Page.MetaDescription) ? "Portal oficial de la Liga Arnaldo Chacon Soto. Consulta clubes, posiciones, calendario, resultados y campeones del torneo." : Page.MetaDescription %>" />
-    <link rel="canonical" href="<%= HttpUtility.HtmlAttributeEncode(Request.Url.GetLeftPart(UriPartial.Authority) + Request.Url.AbsolutePath) %>" />
+    <link rel="canonical" href="<%= HttpUtility.HtmlAttributeEncode(Request.Url.GetLeftPart(UriPartial.Authority) + Request.Url.AbsolutePath + (String.Equals(VirtualPathUtility.GetFileName(Request.Url.AbsolutePath), "Equipo.aspx", StringComparison.OrdinalIgnoreCase) && !String.IsNullOrWhiteSpace(Request.QueryString["codigo"]) ? "?codigo=" + HttpUtility.UrlEncode(Request.QueryString["codigo"]) : String.Empty)) %>" />
     <meta property="og:site_name" content="Liga Arnaldo Chacon Soto" />
     <meta property="og:locale" content="es_HN" />
     <meta property="og:type" content="website" />
@@ -86,6 +86,31 @@
 
     <!--begin::Required Plugin(AdminLTE)-->
     <link rel="stylesheet" href="./css/adminlte.css" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Vistas/css/liga-responsive.css") %>" />
+    <style>
+        .sidebar-brand { box-sizing: border-box; height: auto; min-height: 3.5rem; padding: .65rem .9rem; white-space: normal; }
+        .sidebar-brand .brand-link { width: 100%; min-width: 0; }
+        .sidebar-brand .brand-link .brand-image { flex: 0 0 auto; max-width: 2.1rem; margin: 0; }
+        .sidebar-brand .brand-text { display: block; min-width: 0; margin-left: .65rem; word-wrap: break-word; overflow-wrap: anywhere; white-space: normal; font-size: .98rem; line-height: 1.2; }
+        .sidebar-menu .nav-link.active { font-size: 1.05rem; font-weight: 700; border-left: 3px solid #20c997; }
+        .sidebar-menu .nav-link { transition: font-size .15s ease, transform .15s ease, background-color .15s ease; }
+        .app-content-header h1 { font-size: 1.8rem; font-size: clamp(1.45rem, 2vw, 1.9rem); font-weight: 700; }
+        .app-content-header p { max-width: 70ch; line-height: 1.5; }
+        .app-main .card { border-radius: .65rem; }
+        .app-main .card-header { padding: .9rem 1.1rem; }
+        .app-main .card-title { font-weight: 650; }
+        .app-main .btn { font-weight: 600; }
+        .app-main .form-control, .app-main .form-select { min-height: 2.65rem; }
+        .app-main .form-control:focus, .app-main .form-select:focus { box-shadow: 0 0 0 .2rem rgba(32, 201, 151, .18); }
+        .app-main .table th { white-space: nowrap; }
+        .app-main .table td { vertical-align: middle; }
+        .app-main, .app-content, .app-content-header { min-width: 0; }
+        .app-main img, .app-main video { max-width: 100%; height: auto; }
+        @media (max-width: 991.98px) { .sidebar-brand { justify-content: flex-start; } .sidebar-brand .brand-link { justify-content: flex-start; } }
+        @media (max-width: 767.98px) { .app-content .container-fluid { padding-right: .75rem; padding-left: .75rem; } .app-main .card-body { padding: 1rem; } }
+        @media (max-width: 575.98px) { .sidebar-brand { padding: .6rem .75rem; } .sidebar-brand .brand-text { font-size: .93rem; } .app-content-header h1 { font-size: 1.45rem; } .app-content-header .breadcrumb { float: none !important; margin-top: .75rem; } .app-main .card-header { gap: .5rem; } .app-main .btn-group { max-width: 100%; } }
+        @media (prefers-reduced-motion: reduce) { .sidebar-menu .nav-link, .sidebar-brand, .sidebar-brand .brand-text { transition: none !important; } }
+    </style>
     <!--end::Required Plugin(AdminLTE)-->
 
     <!-- apexcharts -->
@@ -105,7 +130,7 @@
     </asp:ContentPlaceHolder>
 </head>
 
-<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<body id="bodyRoot" runat="server" class="layout-fixed sidebar-expand-lg bg-body-tertiary">
     <form id="form1" runat="server">
         <div>
             <div class="app-wrapper">
@@ -133,14 +158,21 @@
 
                         <!--begin::End Navbar Links-->
                         <ul class="navbar-nav ms-auto">
-                            <li class="nav-item">
-                                <asp:Literal ID="litUsuarioActual" runat="server" />
-                            </li>
+                            <asp:PlaceHolder ID="phMenuCuenta" runat="server" Visible="false">
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-person-circle me-1"></i><asp:Literal ID="litUsuarioActual" runat="server" />
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="<%=ResolveUrl("~/Vistas/Perfil.aspx") %>"><i class="bi bi-person-vcard me-2"></i>Ver perfil</a></li>
+                                        <li><a class="dropdown-item" href="<%=ResolveUrl("~/Vistas/Perfil.aspx#cambiar-contrasena") %>"><i class="bi bi-key me-2"></i>Cambiar contrasena</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="dropdown-item text-danger" Text="Cerrar sesion" OnClick="btnCerrarSesion_Click" /></li>
+                                    </ul>
+                                </li>
+                            </asp:PlaceHolder>
                             <li class="nav-item">
                                 <asp:HyperLink ID="lnkAcceso" runat="server" CssClass="nav-link" Text="Iniciar sesion" />
-                            </li>
-                            <li class="nav-item">
-                                <asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="nav-link" Text="Cerrar sesion" Visible="false" OnClick="btnCerrarSesion_Click" />
                             </li>
                         </ul>
                         <!--end::End Navbar Links-->
@@ -183,7 +215,7 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="<%=ResolveUrl("~/Vistas/Home.aspx#partidos") %>" class="nav-link">
+                                    <a href="<%=ResolveUrl("~/Vistas/PartidosResultados.aspx") %>" class="nav-link">
                                         <i class="nav-icon bi bi-calendar3"></i>
                                         <p>Partidos y resultados</p>
                                     </a>
@@ -205,25 +237,41 @@
                                         <p>Alineaciones</p>
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="<%=ResolveUrl("~/Vistas/Ayuda.aspx") %>" class="nav-link">
+                                        <i class="nav-icon bi bi-question-circle"></i>
+                                        <p>Ayuda y guías</p>
+                                    </a>
+                                </li>
                                 <asp:PlaceHolder ID="phAdminMenu" runat="server" Visible="false">
                                     <li class="nav-header">ADMINISTRACION</li>
+                                    <asp:PlaceHolder ID="phAdminEquipos" runat="server">
                                     <li class="nav-item">
                                         <a href="<%=ResolveUrl("~/Vistas/AdministrarEquipos.aspx") %>" class="nav-link">
                                             <i class="nav-icon bi bi-shield-plus"></i>
                                             <p>Administrar equipos</p>
                                         </a>
                                     </li>
+                                    </asp:PlaceHolder>
+                                    <asp:PlaceHolder ID="phAdminTorneo" runat="server">
                                     <li class="nav-item">
-                                        <asp:HyperLink ID="lnkAdminPartidos" runat="server" NavigateUrl="~/Vistas/AdministrarPartidos.aspx" CssClass="nav-link" Text="Partidos y resultados" />
+                                        <asp:HyperLink ID="lnkAdminPartidos" runat="server" NavigateUrl="~/Vistas/AdministrarPartidos.aspx" CssClass="nav-link" Text="Calendario y resultados" />
                                     </li>
+                                    </asp:PlaceHolder>
+                                    <asp:PlaceHolder ID="phAdminSanciones" runat="server">
                                     <li class="nav-item">
                                         <a href="<%=ResolveUrl("~/Vistas/AdministrarSanciones.aspx") %>" class="nav-link">
                                             <i class="nav-icon bi bi-card-list"></i>
                                             <p>Sanciones</p>
                                         </a>
                                     </li>
+                                    </asp:PlaceHolder>
                                     <li class="nav-item">
-                                        <asp:HyperLink ID="lnkAdminUsuarios" runat="server" NavigateUrl="~/Vistas/AdministrarUsuarios.aspx" CssClass="nav-link" Text="Usuarios" />
+                                        <asp:PlaceHolder ID="phAdminUsuarios" runat="server">
+                                            <a href="<%=ResolveUrl("~/Vistas/AdministrarUsuarios.aspx") %>" class="nav-link">
+                                                <i class="nav-icon bi bi-people"></i><p>Usuarios</p>
+                                            </a>
+                                        </asp:PlaceHolder>
                                     </li>
                                 </asp:PlaceHolder>
                             </ul>
@@ -268,6 +316,62 @@
     <!--end::Required Plugin(Bootstrap 5)-->
     <!--begin::Required Plugin(AdminLTE)-->
     <script src="<%=ResolveUrl("~/Vistas/js/adminlte.js") %>"></script>
+    <script>
+        (function () {
+            function protegerCamposDeCuenta() {
+                var campos = document.querySelectorAll('input[data-no-autofill="true"]');
+                for (var i = 0; i < campos.length; i++) {
+                    (function (campo) {
+                        var escrito = false;
+                        campo.setAttribute('autocomplete', 'off');
+                        campo.setAttribute('readonly', 'readonly');
+                        function limpiarAutorrelleno() {
+                            if (!escrito && campo.value) campo.value = '';
+                        }
+                        var temporizador = window.setInterval(limpiarAutorrelleno, 250);
+                        function habilitarEntrada() {
+                            escrito = true;
+                            campo.removeAttribute('readonly');
+                            window.clearInterval(temporizador);
+                        }
+                        campo.addEventListener('focus', function () {
+                            window.setTimeout(function () {
+                                if (!escrito) campo.removeAttribute('readonly');
+                            }, 150);
+                        });
+                        campo.addEventListener('keydown', function (evento) {
+                            if (evento.key === 'Tab' || evento.key === 'Shift' ||
+                                evento.key === 'Control' || evento.key === 'Alt') return;
+                            habilitarEntrada();
+                        });
+                        campo.addEventListener('paste', habilitarEntrada);
+                        limpiarAutorrelleno();
+                    })(campos[i]);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', protegerCamposDeCuenta);
+            } else {
+                protegerCamposDeCuenta();
+            }
+        })();
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var currentPath = window.location.pathname.toLowerCase();
+            var currentHash = window.location.hash.toLowerCase();
+            document.querySelectorAll('#navigation a.nav-link').forEach(function (link) {
+                var target = new URL(link.href, window.location.href);
+                var samePath = target.pathname.toLowerCase() === currentPath;
+                var sameSection = !target.hash || target.hash.toLowerCase() === currentHash;
+                if (samePath && sameSection) {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                }
+            });
+        });
+    </script>
     <!--end::Required Plugin(AdminLTE)-->
     <!--begin::OverlayScrollbars Configure-->
     <script>

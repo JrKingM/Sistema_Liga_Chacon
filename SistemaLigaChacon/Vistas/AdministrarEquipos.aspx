@@ -2,15 +2,24 @@
 
 <asp:Content ID="HeadContent" ContentPlaceHolderID="head" runat="server">
     <meta name="robots" content="noindex, nofollow" />
+    <style>
+        .fila-equipo-editable { cursor: pointer; }
+        .fila-equipo-editable:hover > td { background-color: #eef6ff !important; }
+    </style>
 </asp:Content>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="ContenedorPrincipal" runat="server">
     <div class="app-content-header">
         <div class="container-fluid">
-            <h1 class="mb-1">Administrar equipos</h1>
-            <p class="text-secondary mb-0">
-                Agrega clubes a una competencia activa de Mayor o Intermedia.
-            </p>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-1">Administrar equipos</h1>
+                    <p class="text-secondary mb-0">Equipos inscritos en la competencia seleccionada.</p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="prepararNuevoEquipo()">
+                    <i class="bi bi-plus-lg me-1"></i>Nuevo
+                </button>
+            </div>
         </div>
     </div>
 
@@ -19,24 +28,30 @@
             <asp:Label ID="lblMensaje" runat="server"
                 CssClass="alert alert-info d-block" Visible="false" />
 
-            <div class="card card-primary card-outline">
-                <div class="card-header">
-                    <h2 class="card-title">Agregar equipo</h2>
-                </div>
-                <div class="card-body">
+            <div class="modal fade" id="modalEquipo" tabindex="-1" aria-labelledby="tituloModalEquipo" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" id="tituloModalEquipo">Nuevo equipo</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                <asp:HiddenField ID="hfEquipoEditarId" runat="server" />
+                <asp:HiddenField ID="hfCompetenciaEquipo" runat="server" />
                     <div class="row g-3 align-items-end">
                         <div class="col-12 col-md-3">
                             <label class="form-label" for="ddlCategoria">
-                                Categoria y temporada
+                                Categoria
                             </label>
                             <asp:DropDownList ID="ddlCategoria" runat="server"
-                                CssClass="form-select" AutoPostBack="true"
-                                OnSelectedIndexChanged="ddlCategoria_SelectedIndexChanged" />
+                                CssClass="form-select" />
+                            <div class="form-text">Elige Mayor o Intermedia. La asignacion se guarda en la competencia vigente.</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <label class="form-label" for="txtCodigo">Codigo corto</label>
                             <asp:TextBox ID="txtCodigo" runat="server"
-                                CssClass="form-control" MaxLength="10" />
+                                CssClass="form-control" MaxLength="10" placeholder="Opcional: se genera del nombre" />
+                            <div class="form-text">Dejalo vacio para generarlo automaticamente.</div>
                         </div>
                         <div class="col-12 col-md-3">
                             <label class="form-label" for="txtNombre">Nombre del club</label>
@@ -54,6 +69,13 @@
                             <label class="form-label" for="txtTelefono">Telefono</label>
                             <asp:TextBox ID="txtTelefono" runat="server"
                                 CssClass="form-control" MaxLength="30" />
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <label class="form-label" for="ddlEstadoNuevo">Estado</label>
+                            <asp:DropDownList ID="ddlEstadoNuevo" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Activo" Value="ACTIVO" Selected="True" />
+                                <asp:ListItem Text="Inactivo" Value="INACTIVO" />
+                            </asp:DropDownList>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="fuLogo">
@@ -73,9 +95,58 @@
                         </div>
                         <div class="col-12">
                             <asp:Button ID="btnCrear" runat="server"
-                                Text="Agregar equipo"
+                                Text="Guardar equipo"
                                 CssClass="btn btn-primary"
                                 OnClick="btnCrear_Click" />
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panelEditarEquipo" class="card card-warning card-outline mb-3" style="display:none;">
+                <div class="card-header">
+                    <h2 class="card-title">Editar equipo seleccionado</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-md-2">
+                            <label class="form-label" for="txtCodigoEditar">Codigo corto</label>
+                            <asp:TextBox ID="txtCodigoEditar" runat="server" CssClass="form-control" MaxLength="10" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label" for="txtNombreEditar">Nombre del club</label>
+                            <asp:TextBox ID="txtNombreEditar" runat="server" CssClass="form-control" MaxLength="120" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label" for="txtRepresentanteEditar">Representante</label>
+                            <asp:TextBox ID="txtRepresentanteEditar" runat="server" CssClass="form-control" MaxLength="120" />
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <label class="form-label" for="txtTelefonoEditar">Telefono</label>
+                            <asp:TextBox ID="txtTelefonoEditar" runat="server" CssClass="form-control" MaxLength="30" />
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <label class="form-label" for="txtCategoriaEditar">Categoria</label>
+                            <asp:TextBox ID="txtCategoriaEditar" runat="server" CssClass="form-control" ReadOnly="true" />
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <label class="form-label" for="ddlEstadoEditar">Estado</label>
+                            <asp:DropDownList ID="ddlEstadoEditar" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Activo" Value="ACTIVO" />
+                                <asp:ListItem Text="Inactivo" Value="INACTIVO" />
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="fuLogoEditar">Cambiar escudo (opcional)</label>
+                            <asp:FileUpload ID="fuLogoEditar" runat="server" CssClass="form-control"
+                                accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif" />
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <asp:Button ID="btnGuardarEdicion" runat="server" Text="Guardar cambios"
+                                CssClass="btn btn-success" OnClick="btnGuardarEdicion_Click" />
+                            <button type="button" class="btn btn-danger" onclick="cancelarEdicionEquipo()">Cancelar</button>
                         </div>
                     </div>
                 </div>
@@ -84,19 +155,36 @@
             <div class="card">
                 <div class="card-header">
                     <h2 class="card-title">Equipos inscritos</h2>
+                    <div class="card-tools">
+                        <label class="visually-hidden" for="ddlFiltroCategoria">Filtrar por categoria</label>
+                        <asp:DropDownList ID="ddlFiltroCategoria" runat="server" CssClass="form-select form-select-sm"
+                            AutoPostBack="true" OnSelectedIndexChanged="ddlFiltroCategoria_SelectedIndexChanged" />
+                    </div>
                 </div>
                 <div class="card-body table-responsive">
                     <asp:GridView ID="gvEquipos" runat="server"
                         AutoGenerateColumns="false"
                         CssClass="table table-striped align-middle"
-                        GridLines="None">
+                        GridLines="None" DataKeyNames="EquipoId"
+                        OnRowDataBound="gvEquipos_RowDataBound">
                         <Columns>
-                            <asp:BoundField DataField="Codigo" HeaderText="Codigo" />
-                            <asp:BoundField DataField="Nombre" HeaderText="Equipo" />
-                            <asp:BoundField DataField="Representante" HeaderText="Representante" />
-                            <asp:BoundField DataField="Telefono" HeaderText="Telefono" />
-                            <asp:BoundField DataField="Categoria" HeaderText="Categoria" />
-                            <asp:BoundField DataField="Estado" HeaderText="Estado" />
+                            <asp:BoundField DataField="Codigo" HeaderText="Codigo" ReadOnly="true" />
+                            <asp:BoundField DataField="Nombre" HeaderText="Equipo" ReadOnly="true" />
+                            <asp:TemplateField HeaderText="Representante">
+                                <ItemTemplate><%#: Eval("Representante") %></ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Telefono">
+                                <ItemTemplate><%#: Eval("Telefono") %></ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="Categoria" HeaderText="Categoria" ReadOnly="true" />
+                            <asp:TemplateField HeaderText="Estado">
+                                <ItemTemplate><%#: Eval("Estado") %></ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Acciones">
+                                <ItemTemplate>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="abrirEdicionEquipo(this); event.stopPropagation();">Editar</button>
+                                </ItemTemplate>
+                            </asp:TemplateField>
                         </Columns>
                         <EmptyDataTemplate>
                             <div class="alert alert-light border mb-0">
@@ -166,6 +254,48 @@
         </div>
     </section>
     <script>
+        function prepararNuevoEquipo() {
+            document.getElementById('panelEditarEquipo').style.display = 'none';
+            document.getElementById('<%= hfEquipoEditarId.ClientID %>').value = '';
+            document.getElementById('<%= hfCompetenciaEquipo.ClientID %>').value = '';
+            document.getElementById('<%= txtCodigo.ClientID %>').value = '';
+            document.getElementById('<%= txtNombre.ClientID %>').value = '';
+            document.getElementById('<%= txtRepresentante.ClientID %>').value = '';
+            document.getElementById('<%= txtTelefono.ClientID %>').value = '';
+            document.getElementById('<%= fuLogo.ClientID %>').value = '';
+            document.getElementById('<%= ddlCategoria.ClientID %>').value =
+                document.getElementById('<%= ddlFiltroCategoria.ClientID %>').value;
+            document.getElementById('<%= ddlCategoria.ClientID %>').disabled = false;
+            document.getElementById('<%= ddlEstadoNuevo.ClientID %>').disabled = false;
+            document.getElementById('<%= ddlEstadoNuevo.ClientID %>').value = 'ACTIVO';
+            document.getElementById('<%= btnCrear.ClientID %>').value = 'Guardar equipo';
+            document.getElementById('tituloModalEquipo').textContent = 'Nuevo equipo';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEquipo')).show();
+        }
+
+        function abrirEdicionEquipo(boton) {
+            var fila = boton.closest('tr');
+            document.getElementById('<%= hfEquipoEditarId.ClientID %>').value = fila.dataset.equipoId;
+            document.getElementById('<%= hfCompetenciaEquipo.ClientID %>').value = fila.dataset.competenciaId;
+            document.getElementById('<%= txtCodigoEditar.ClientID %>').value = fila.dataset.codigo || '';
+            document.getElementById('<%= txtNombreEditar.ClientID %>').value = fila.dataset.nombre || '';
+            document.getElementById('<%= txtRepresentanteEditar.ClientID %>').value = fila.dataset.representante || '';
+            document.getElementById('<%= txtTelefonoEditar.ClientID %>').value = fila.dataset.telefono || '';
+            document.getElementById('<%= txtCategoriaEditar.ClientID %>').value = fila.dataset.categoria || '';
+            document.getElementById('<%= ddlEstadoEditar.ClientID %>').value = fila.dataset.estado;
+            document.getElementById('<%= fuLogoEditar.ClientID %>').value = '';
+            var panel = document.getElementById('panelEditarEquipo');
+            panel.style.display = 'block';
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('<%= txtRepresentanteEditar.ClientID %>').focus();
+        }
+
+        function cancelarEdicionEquipo() {
+            document.getElementById('panelEditarEquipo').style.display = 'none';
+            document.getElementById('<%= hfEquipoEditarId.ClientID %>').value = '';
+            document.getElementById('<%= hfCompetenciaEquipo.ClientID %>').value = '';
+        }
+
         (function () {
             var input = document.getElementById('<%= fuLogo.ClientID %>');
             var zone = document.getElementById('logoDropZone');
@@ -195,6 +325,13 @@
                 if (event.dataTransfer.files.length) {
                     input.files = event.dataTransfer.files;
                     showSelectedFile();
+                }
+            });
+            document.addEventListener('click', function (event) {
+                var fila = event.target.closest('tr[data-equipo-id]');
+                if (fila && !event.target.closest('button,a,input,select,label')) {
+                    var boton = fila.querySelector('button');
+                    if (boton) abrirEdicionEquipo(boton);
                 }
             });
         })();

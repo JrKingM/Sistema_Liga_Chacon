@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Globalization;
 using System.Web.UI.WebControls;
@@ -70,13 +70,17 @@ namespace SistemaLigaChacon.Vistas
             // como PENDIENTE. Despues se actualiza la lista visible.
             try
             {
-                AdministracionRepository.CrearPartido(
+                int partidoId = AdministracionRepository.CrearPartido(
                     competenciaId,
                     jornada,
                     local,
                     visita,
                     fecha,
                     ddlCancha.SelectedValue);
+                BitacoraRepository.Registrar(Convert.ToInt32(Session["UsuarioId"]),
+                    "PROGRAMAR_PARTIDO", "Partido", partidoId,
+                    "Competencia " + competenciaId + "; jornada " + jornada + "; fecha " + fecha.ToString("s"),
+                    Request.UserHostAddress);
                 MostrarMensaje(
                     "Partido programado. Al guardar el marcador final " +
                     "se actualizara la tabla de posiciones.",
@@ -117,6 +121,8 @@ namespace SistemaLigaChacon.Vistas
                     byte[] versionBorrar = Convert.FromBase64String(campoVersion.Value);
                     if (AdministracionRepository.EliminarPartidoPendiente(partidoId, versionBorrar))
                     {
+                        BitacoraRepository.Registrar(Convert.ToInt32(Session["UsuarioId"]),
+                            "ELIMINAR_PARTIDO", "Partido", partidoId, "Se elimino un partido pendiente.", Request.UserHostAddress);
                         SalirEdicion();
                         MostrarMensaje("Partido pendiente eliminado.", false);
                     }
@@ -160,7 +166,13 @@ namespace SistemaLigaChacon.Vistas
                         "Otro usuario modifico este partido. Se actualizaron los datos; revisa el marcador y vuelve a guardar.",
                         true);
                 else
+                {
+                    BitacoraRepository.Registrar(Convert.ToInt32(Session["UsuarioId"]),
+                        "GUARDAR_RESULTADO", "Partido", partidoId,
+                        "Marcador " + golesLocal + "-" + golesVisita + "; el resultado fue registrado o corregido.",
+                        Request.UserHostAddress);
                     MostrarMensaje("Resultado guardado. La tabla de posiciones se recalcula automaticamente.", false);
+                }
                 SalirEdicion();
                 CargarPartidos();
             }
@@ -219,6 +231,9 @@ namespace SistemaLigaChacon.Vistas
                 }
                 else
                 {
+                    BitacoraRepository.Registrar(Convert.ToInt32(Session["UsuarioId"]),
+                        "EDITAR_PARTIDO", "Partido", partidoId,
+                        "Se actualizo la programacion de la jornada " + jornada + ".", Request.UserHostAddress);
                     MostrarMensaje("Programacion del partido actualizada.", false);
                 }
                 SalirEdicion();

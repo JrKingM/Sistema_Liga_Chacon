@@ -77,19 +77,23 @@
                     <p class="text-secondary small">Registra el campeon, el goleador y el portero destacado al finalizar la temporada.</p>
                     <div class="row g-3 align-items-end">
                         <div class="col-12 col-md-4">
-                            <label class="form-label" for="txtTemporada">Temporada</label>
-                            <asp:TextBox ID="txtTemporada" runat="server" MaxLength="30" placeholder="Ej. 2026" CssClass="form-control" />
+                            <label class="form-label" for="ddlTemporada">Temporada</label>
+                            <asp:DropDownList ID="ddlTemporada" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlTemporada_SelectedIndexChanged" AppendDataBoundItems="true">
+                                <asp:ListItem Text="Selecciona una temporada" Value="" />
+                            </asp:DropDownList>
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="ddlCategoria">Categoria</label>
-                            <asp:DropDownList ID="ddlCategoria" runat="server" CssClass="form-select">
+                            <asp:DropDownList ID="ddlCategoria" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlCategoria_SelectedIndexChanged">
                                 <asp:ListItem Text="Mayor" Value="Mayor" />
                                 <asp:ListItem Text="Intermedia" Value="Intermedia" />
                             </asp:DropDownList>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label" for="txtEquipo">Equipo campeon</label>
-                            <asp:TextBox ID="txtEquipo" runat="server" MaxLength="100" CssClass="form-control" />
+                            <label class="form-label" for="ddlEquipo">Equipo campeon</label>
+                            <asp:DropDownList ID="ddlEquipo" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Selecciona temporada y categoria" Value="" />
+                            </asp:DropDownList>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="txtGoleador">Goleador de la temporada</label>

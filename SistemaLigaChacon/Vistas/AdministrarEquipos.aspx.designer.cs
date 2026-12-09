@@ -32,6 +32,12 @@ namespace SistemaLigaChacon.Vistas
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddlCategoria;
 
+        protected global::System.Web.UI.WebControls.DropDownList ddlFiltroCategoria;
+
+        protected global::System.Web.UI.WebControls.HiddenField hfEquipoEditarId;
+
+        protected global::System.Web.UI.WebControls.HiddenField hfCompetenciaEquipo;
+
         /// <summary>
         /// Control txtCodigo.
         /// </summary>
@@ -69,6 +75,11 @@ namespace SistemaLigaChacon.Vistas
         protected global::System.Web.UI.WebControls.TextBox txtTelefono;
 
         /// <summary>
+        /// Control ddlEstadoNuevo.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.DropDownList ddlEstadoNuevo;
+
+        /// <summary>
         /// Control fuLogo.
         /// </summary>
         /// <remarks>
@@ -85,6 +96,22 @@ namespace SistemaLigaChacon.Vistas
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCrear;
+
+        protected global::System.Web.UI.WebControls.TextBox txtCodigoEditar;
+
+        protected global::System.Web.UI.WebControls.TextBox txtNombreEditar;
+
+        protected global::System.Web.UI.WebControls.TextBox txtRepresentanteEditar;
+
+        protected global::System.Web.UI.WebControls.TextBox txtTelefonoEditar;
+
+        protected global::System.Web.UI.WebControls.TextBox txtCategoriaEditar;
+
+        protected global::System.Web.UI.WebControls.DropDownList ddlEstadoEditar;
+
+        protected global::System.Web.UI.WebControls.FileUpload fuLogoEditar;
+
+        protected global::System.Web.UI.WebControls.Button btnGuardarEdicion;
 
         /// <summary>
         /// Control gvEquipos.

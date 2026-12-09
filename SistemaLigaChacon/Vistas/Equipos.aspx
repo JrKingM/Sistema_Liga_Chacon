@@ -46,7 +46,7 @@
                     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
                         <asp:Repeater ID="rptEquiposMayor" runat="server">
                             <ItemTemplate>
-                                <div class="col"><article class="card card-outline card-success h-100"><div class="card-body text-center"><div class="team-crest"><img src='<%# ResolveUrl(Convert.ToString(Eval("LogoUrl"))) %>' alt='<%# System.Web.HttpUtility.HtmlAttributeEncode("Escudo " + Convert.ToString(Eval("Nombre"))) %>' loading="lazy" /></div><h3 class="h6 team-name mt-2"><%#: Eval("Nombre") %></h3></div></article></div>
+                                <div class="col"><a class="text-decoration-none text-reset" href='<%# ResolveUrl("~/Vistas/Equipo.aspx?codigo=" + System.Web.HttpUtility.UrlEncode(Convert.ToString(Eval("Codigo")))) %>'><article class="card card-outline card-success h-100"><div class="card-body text-center"><div class="team-crest"><img src='<%# ResolveUrl(Convert.ToString(Eval("LogoUrl"))) %>' alt='<%# System.Web.HttpUtility.HtmlAttributeEncode("Ver ficha de " + Convert.ToString(Eval("Nombre"))) %>' loading="lazy" /></div><h3 class="h6 team-name mt-2"><%#: Eval("Nombre") %></h3><span class="small text-success">Ver ficha del equipo</span></div></article></a></div>
                             </ItemTemplate>
                         </asp:Repeater>
                     </div>
@@ -59,7 +59,7 @@
                     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
                         <asp:Repeater ID="rptEquiposIntermedia" runat="server">
                             <ItemTemplate>
-                                <div class="col"><article class="card card-outline card-success h-100"><div class="card-body text-center"><div class="team-crest"><img src='<%# ResolveUrl(Convert.ToString(Eval("LogoUrl"))) %>' alt='<%# System.Web.HttpUtility.HtmlAttributeEncode("Escudo " + Convert.ToString(Eval("Nombre"))) %>' loading="lazy" /></div><h3 class="h6 team-name mt-2"><%#: Eval("Nombre") %></h3></div></article></div>
+                                <div class="col"><a class="text-decoration-none text-reset" href='<%# ResolveUrl("~/Vistas/Equipo.aspx?codigo=" + System.Web.HttpUtility.UrlEncode(Convert.ToString(Eval("Codigo")))) %>'><article class="card card-outline card-success h-100"><div class="card-body text-center"><div class="team-crest"><img src='<%# ResolveUrl(Convert.ToString(Eval("LogoUrl"))) %>' alt='<%# System.Web.HttpUtility.HtmlAttributeEncode("Ver ficha de " + Convert.ToString(Eval("Nombre"))) %>' loading="lazy" /></div><h3 class="h6 team-name mt-2"><%#: Eval("Nombre") %></h3><span class="small text-success">Ver ficha del equipo</span></div></article></a></div>
                             </ItemTemplate>
                         </asp:Repeater>
                     </div>

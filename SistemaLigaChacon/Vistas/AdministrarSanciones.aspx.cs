@@ -18,9 +18,18 @@ namespace SistemaLigaChacon.Vistas
 
             if (!IsPostBack)
             {
-                CargarCompetencias();
-                CargarPartidos();
-                CargarSanciones();
+                try
+                {
+                    CargarCompetencias();
+                    CargarPartidos();
+                    CargarSanciones();
+                }
+                catch (Exception)
+                {
+                    MostrarMensaje(
+                        "No se pudieron cargar las sanciones. Verifica la conexion y que la base de datos tenga las tablas del torneo actualizadas.",
+                        true);
+                }
             }
         }
 

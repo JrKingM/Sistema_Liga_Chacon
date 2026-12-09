@@ -84,13 +84,15 @@ ORDER BY j.Apellidos, j.Nombres;";
 
         public static DataTable ObtenerSanciones(int competenciaId)
         {
-            const string sql = @"
-SELECT ev.EventoId, ev.Tipo, ev.Minuto, ev.Descripcion,
+            const string sqlCatalogo = @"
+SELECT ev.EventoId, te.Codigo AS Tipo, te.Nombre AS TipoNombre,
+       ev.Minuto, ev.Descripcion,
        p.FechaHora, jor.Numero AS Jornada,
        CONCAT(j.Nombres, N' ', j.Apellidos) AS Jugador,
        e.Nombre AS Equipo,
        CONCAT(local.Nombre, N' - ', visita.Nombre) AS Partido
 FROM dbo.EventosPartido ev
+INNER JOIN dbo.TiposEvento te ON te.TipoEventoId = ev.TipoEventoId
 INNER JOIN dbo.Partidos p ON p.PartidoId = ev.PartidoId
 INNER JOIN dbo.Jornadas jor ON jor.JornadaId = p.JornadaId
 INNER JOIN dbo.InscripcionesJugadores ij
@@ -106,9 +108,31 @@ INNER JOIN dbo.EquipoInscripciones eiv
     ON eiv.InscripcionEquipoId = p.EquipoVisitaInscripcionId
 INNER JOIN dbo.Equipos visita ON visita.EquipoId = eiv.EquipoId
 WHERE p.CompetenciaId = @CompetenciaId
+  AND te.Codigo IN ('AMARILLA', 'ROJA')
+ORDER BY p.FechaHora DESC, ev.Minuto, ev.EventoId DESC;";
+
+            const string sqlAnterior = @"
+SELECT ev.EventoId, ev.Tipo, ev.Minuto, ev.Descripcion,
+       p.FechaHora, jor.Numero AS Jornada,
+       CONCAT(j.Nombres, N' ', j.Apellidos) AS Jugador,
+       e.Nombre AS Equipo,
+       CONCAT(local.Nombre, N' - ', visita.Nombre) AS Partido
+FROM dbo.EventosPartido ev
+INNER JOIN dbo.Partidos p ON p.PartidoId = ev.PartidoId
+INNER JOIN dbo.Jornadas jor ON jor.JornadaId = p.JornadaId
+INNER JOIN dbo.InscripcionesJugadores ij ON ij.InscripcionJugadorId = ev.InscripcionJugadorId
+INNER JOIN dbo.Jugadores j ON j.JugadorId = ij.JugadorId
+INNER JOIN dbo.EquipoInscripciones ei ON ei.InscripcionEquipoId = ev.InscripcionEquipoId
+INNER JOIN dbo.Equipos e ON e.EquipoId = ei.EquipoId
+INNER JOIN dbo.EquipoInscripciones eil ON eil.InscripcionEquipoId = p.EquipoLocalInscripcionId
+INNER JOIN dbo.Equipos local ON local.EquipoId = eil.EquipoId
+INNER JOIN dbo.EquipoInscripciones eiv ON eiv.InscripcionEquipoId = p.EquipoVisitaInscripcionId
+INNER JOIN dbo.Equipos visita ON visita.EquipoId = eiv.EquipoId
+WHERE p.CompetenciaId = @CompetenciaId
   AND ev.Tipo IN ('AMARILLA', 'ROJA')
 ORDER BY p.FechaHora DESC, ev.Minuto, ev.EventoId DESC;";
 
+            string sql = TieneCatalogoTiposEvento() ? sqlCatalogo : sqlAnterior;
             return Consultar(sql, comando =>
                 comando.Parameters.Add("@CompetenciaId", SqlDbType.Int)
                     .Value = competenciaId);
@@ -125,13 +149,17 @@ ORDER BY p.FechaHora DESC, ev.Minuto, ev.EventoId DESC;";
             if (tipo != "AMARILLA" && tipo != "ROJA")
                 throw new ArgumentException("Selecciona tarjeta amarilla o roja.");
 
-            const string sql = @"
+            const string sqlCatalogo = @"
 INSERT dbo.EventosPartido
     (PartidoId, InscripcionEquipoId, InscripcionJugadorId,
-     Tipo, Minuto, Descripcion)
+     TipoEventoId, Minuto, Descripcion)
 SELECT @PartidoId, @EquipoId, @JugadorId,
-       @Tipo, @Minuto, @Descripcion
-WHERE EXISTS (
+       te.TipoEventoId, @Minuto, @Descripcion
+FROM dbo.TiposEvento te
+WHERE te.Codigo = @Tipo
+  AND te.EsSancion = 1
+  AND te.Activo = 1
+  AND EXISTS (
     SELECT 1
     FROM dbo.Partidos p
     WHERE p.PartidoId = @PartidoId
@@ -147,8 +175,25 @@ WHERE EXISTS (
       AND ij.Estado = 'ACTIVO');
 SELECT @@ROWCOUNT;";
 
+            const string sqlAnterior = @"
+INSERT dbo.EventosPartido
+    (PartidoId, InscripcionEquipoId, InscripcionJugadorId, Tipo, Minuto, Descripcion)
+SELECT @PartidoId, @EquipoId, @JugadorId, @Tipo, @Minuto, @Descripcion
+WHERE EXISTS (
+    SELECT 1 FROM dbo.Partidos p
+    WHERE p.PartidoId = @PartidoId
+      AND p.Estado IN ('EN_CURSO', 'FINALIZADO')
+      AND @EquipoId IN (p.EquipoLocalInscripcionId, p.EquipoVisitaInscripcionId))
+  AND EXISTS (
+    SELECT 1 FROM dbo.InscripcionesJugadores ij
+    WHERE ij.InscripcionJugadorId = @JugadorId
+      AND ij.InscripcionEquipoId = @EquipoId
+      AND ij.Estado = 'ACTIVO');
+SELECT @@ROWCOUNT;";
+
             using (var conexion = ConexionBD.CrearConexion())
-            using (var comando = new SqlCommand(sql, conexion))
+            using (var comando = new SqlCommand(
+                TieneCatalogoTiposEvento() ? sqlCatalogo : sqlAnterior, conexion))
             {
                 comando.Parameters.Add("@PartidoId", SqlDbType.Int).Value = partidoId;
                 comando.Parameters.Add("@EquipoId", SqlDbType.Int).Value = inscripcionEquipoId;
@@ -168,6 +213,20 @@ SELECT @@ROWCOUNT;";
                     throw new InvalidOperationException(
                         "El jugador no pertenece a uno de los equipos de ese partido.");
                 }
+            }
+        }
+
+        private static bool TieneCatalogoTiposEvento()
+        {
+            const string sql = @"SELECT CASE
+WHEN OBJECT_ID(N'dbo.TiposEvento', N'U') IS NOT NULL
+ AND COL_LENGTH(N'dbo.EventosPartido', N'TipoEventoId') IS NOT NULL
+THEN 1 ELSE 0 END;";
+            using (var conexion = ConexionBD.CrearConexion())
+            using (var comando = new SqlCommand(sql, conexion))
+            {
+                conexion.Open();
+                return Convert.ToInt32(comando.ExecuteScalar()) == 1;
             }
         }
 

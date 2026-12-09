@@ -54,6 +54,31 @@ ORDER BY e.Nombre;";
                 cmd.Parameters.Add("@Categoria", SqlDbType.NVarChar, 30).Value = categoriaSolicitada);
         }
 
+        /// <summary>Obtiene los datos publicos de un club para su ficha.</summary>
+        public static DataTable ObtenerFichaEquipo(string codigo)
+        {
+            const string sql = @"
+SELECT TOP (1) e.EquipoId, e.Codigo, e.Nombre, e.LogoUrl, ca.Nombre AS Categoria,
+       info.FechaFundacion, info.DelegadoPropietario, info.DelegadoSuplente,
+       info.ColoresUniforme, info.Presidente, info.DirectorTecnico
+FROM dbo.Equipos e
+OUTER APPLY
+(
+    SELECT TOP (1) cat.Nombre
+    FROM dbo.EquipoInscripciones ei
+    INNER JOIN dbo.Competencias co ON co.CompetenciaId = ei.CompetenciaId
+    INNER JOIN dbo.Temporadas t ON t.TemporadaId = co.TemporadaId
+    INNER JOIN dbo.Categorias cat ON cat.CategoriaId = co.CategoriaId
+    WHERE ei.EquipoId = e.EquipoId AND ei.Estado = 'ACTIVO'
+    ORDER BY t.TemporadaId DESC, co.CompetenciaId DESC
+) ca
+LEFT JOIN dbo.EquipoDatosPublicos info ON info.Codigo = e.Codigo
+WHERE e.Codigo = @Codigo AND e.Estado = 'ACTIVO';";
+
+            return Consultar(sql, cmd =>
+                cmd.Parameters.Add("@Codigo", SqlDbType.VarChar, 10).Value = codigo);
+        }
+
         /// <summary>Lee la vista SQL de posiciones para la ultima temporada y categoria solicitada.</summary>
         public static DataTable ObtenerTablaPosiciones(string categoria)
         {

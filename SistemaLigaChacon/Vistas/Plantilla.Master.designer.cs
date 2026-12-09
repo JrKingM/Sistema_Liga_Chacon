@@ -24,6 +24,15 @@ namespace SistemaLigaChacon.Vistas
         protected global::System.Web.UI.WebControls.ContentPlaceHolder head;
 
         /// <summary>
+        /// Control bodyRoot.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl bodyRoot;
+
+        /// <summary>
         /// Control form1.
         /// </summary>
         /// <remarks>
@@ -31,6 +40,15 @@ namespace SistemaLigaChacon.Vistas
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
+
+        /// <summary>
+        /// Control phMenuCuenta.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phMenuCuenta;
 
         /// <summary>
         /// Control litUsuarioActual.
@@ -42,15 +60,6 @@ namespace SistemaLigaChacon.Vistas
         protected global::System.Web.UI.WebControls.Literal litUsuarioActual;
 
         /// <summary>
-        /// Control lnkAcceso.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HyperLink lnkAcceso;
-
-        /// <summary>
         /// Control btnCerrarSesion.
         /// </summary>
         /// <remarks>
@@ -60,6 +69,15 @@ namespace SistemaLigaChacon.Vistas
         protected global::System.Web.UI.WebControls.LinkButton btnCerrarSesion;
 
         /// <summary>
+        /// Control lnkAcceso.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink lnkAcceso;
+
+        /// <summary>
         /// Control phAdminMenu.
         /// </summary>
         /// <remarks>
@@ -67,6 +85,10 @@ namespace SistemaLigaChacon.Vistas
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.PlaceHolder phAdminMenu;
+
+        protected global::System.Web.UI.WebControls.PlaceHolder phAdminEquipos;
+        protected global::System.Web.UI.WebControls.PlaceHolder phAdminTorneo;
+        protected global::System.Web.UI.WebControls.PlaceHolder phAdminSanciones;
 
         /// <summary>
         /// Control lnkAdminPartidos.
@@ -78,13 +100,13 @@ namespace SistemaLigaChacon.Vistas
         protected global::System.Web.UI.WebControls.HyperLink lnkAdminPartidos;
 
         /// <summary>
-        /// Control lnkAdminUsuarios.
+        /// Control phAdminUsuarios.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HyperLink lnkAdminUsuarios;
+        protected global::System.Web.UI.WebControls.PlaceHolder phAdminUsuarios;
 
         /// <summary>
         /// Control ContenedorPrincipal.
