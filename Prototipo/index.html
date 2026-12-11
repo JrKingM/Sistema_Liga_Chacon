@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prototipo — Liga Arnaldo Chacón Soto</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <!-- AdminLTE 4.9.1 local del proyecto (incluye Bootstrap 5) -->
+    <link rel="stylesheet" href="../SistemaLigaChacon/Vistas/css/adminlte.min.css" />
+    <style>
+        :root { --brand: #1f7a3f; }
+        .brand-link img { max-height: 32px; object-fit: contain; }
+        .crest { height: 90px; display: flex; align-items: center; justify-content: center; }
+        .crest .badge-codigo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
+        .crest img { max-height: 84px; max-width: 100%; object-fit: contain; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .proto-badge { position: fixed; right: 12px; bottom: 12px; z-index: 1080; }
+        .border-dashed { border-style: dashed !important; }
+        .nav-sidebar .nav-link.active { background-color: var(--brand); color: #fff; }
+        .hero { background: linear-gradient(135deg, #1f7a3f, #2ea35a); color: #fff; }
+        .table thead th { white-space: nowrap; }
+        .mini-crest { width: 26px; height: 26px; object-fit: contain; margin-right: .4rem; }
+    </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+
+    <!-- ===================== HEADER ===================== -->
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Menú"><i class="bi bi-list"></i></a>
+                </li>
+                <li class="nav-item d-none d-md-block">
+                    <a href="#" class="nav-link fw-semibold" data-nav="inicio">Liga Arnaldo Chacón Soto</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <span class="nav-link text-secondary small" id="usuarioActual">Invitado</span>
+                </li>
+                <li class="nav-item">
+                    <select id="rolSelector" class="form-select form-select-sm" style="min-width: 170px;" aria-label="Simular rol">
+                        <option value="visitante">Visitante</option>
+                        <option value="usuario">Usuario</option>
+                        <option value="administrador">Administrador</option>
+                        <option value="super">Superadministrador</option>
+                    </select>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a href="#" class="brand-link" data-nav="inicio">
+                <span class="brand-image opacity-75 shadow d-inline-flex align-items-center justify-content-center rounded"
+                      style="width:33px;height:33px;background:var(--brand);color:#fff;font-weight:700;">LC</span>
+                <span class="brand-text fw-light">Liga A. Chacón</span>
+            </a>
+        </div>
+        <div class="sidebar-wrapper">
+            <nav class="mt-2" aria-label="Navegación principal">
+                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
+                    <li class="nav-header">PORTAL DEPORTIVO</li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-nav="inicio"><i class="nav-icon bi bi-house-door"></i><p>Inicio</p></a></li>
+                    <li class="nav-header">CAMPEONATO</li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-nav="posiciones"><i class="nav-icon bi bi-trophy"></i><p>Posiciones</p></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-nav="partidos"><i class="nav-icon bi bi-calendar3"></i><p>Partidos y resultados</p></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-nav="equipos"><i class="nav-icon bi bi-shield"></i><p>Equipos</p></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-nav="campeones"><i class="nav-icon bi bi-award"></i><p>Campeones</p></a></li>
+                    <li class="nav-item"><a href="#" class="nav-link" data-nav="alineaciones"><i class="nav-icon bi bi-people"></i><p>Alineaciones</p></a></li>
+
+                    <li class="admin-only nav-header d-none">ADMINISTRACIÓN</li>
+                    <li class="admin-only nav-item d-none"><a href="#" class="nav-link" data-nav="admin-equipos"><i class="nav-icon bi bi-shield-plus"></i><p>Administrar equipos</p></a></li>
+                    <li class="admin-only nav-item d-none"><a href="#" class="nav-link" data-nav="admin-partidos"><i class="nav-icon bi bi-calendar-check"></i><p>Programar partidos</p></a></li>
+                    <li class="admin-only nav-item d-none"><a href="#" class="nav-link" data-nav="admin-sanciones"><i class="nav-icon bi bi-card-list"></i><p>Sanciones</p></a></li>
+                    <li class="super-only nav-item d-none"><a href="#" class="nav-link" data-nav="admin-usuarios"><i class="nav-icon bi bi-person-gear"></i><p>Usuarios</p></a></li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="app-main">
+        <div class="app-content">
+            <div class="container-fluid py-3">
+
+                <!-- ---------- INICIO ---------- -->
+                <section class="screen active" id="screen-inicio">
+                    <div class="app-content-header">
+                        <div class="row">
+                            <div class="col-sm-8"><h1 class="mb-1">Liga Arnaldo Chacón Soto</h1>
+                                <p class="text-secondary mb-0">Portal oficial — Una temporada — Categorías Intermedia y Mayor</p></div>
+                            <div class="col-sm-4"><ol class="breadcrumb float-sm-end"><li class="breadcrumb-item active">Inicio</li></ol></div>
+                        </div>
+                    </div>
+                    <div class="card hero border-0 mb-3">
+                        <div class="card-body py-4">
+                            <div class="row align-items-center">
+                                <div class="col-lg-8">
+                                    <div class="text-uppercase small fw-semibold opacity-75">Fútbol local</div>
+                                    <h2 class="display-6 fw-bold mb-2">Una liga, dos categorías</h2>
+                                    <p class="mb-0">Sigue el calendario, consulta las posiciones y conoce a los clubes participantes.</p>
+                                </div>
+                                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                                    <a class="btn btn-light text-success fw-semibold" data-nav="posiciones" href="#">Ver posiciones</a>
+                                    <a class="btn btn-outline-light ms-2" data-nav="equipos" href="#">Ver equipos</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6 col-xl-3"><div class="info-box"><span class="info-box-icon text-bg-primary"><i class="bi bi-shield"></i></span><div class="info-box-content"><span class="info-box-text">Clubes registrados</span><span class="info-box-number">10</span></div></div></div>
+                        <div class="col-12 col-sm-6 col-xl-3"><div class="info-box"><span class="info-box-icon text-bg-success"><i class="bi bi-diagram-3"></i></span><div class="info-box-content"><span class="info-box-text">Categorías</span><span class="info-box-number">2</span></div></div></div>
+                        <div class="col-12 col-sm-6 col-xl-3"><div class="info-box"><span class="info-box-icon text-bg-warning"><i class="bi bi-calendar3"></i></span><div class="info-box-content"><span class="info-box-text">Jornadas</span><span class="info-box-number">9</span></div></div></div>
+                        <div class="col-12 col-sm-6 col-xl-3"><div class="info-box"><span class="info-box-icon text-bg-danger"><i class="bi bi-dribbble"></i></span><div class="info-box-content"><span class="info-box-text">Partidos por club</span><span class="info-box-number">18</span></div></div></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card card-success card-outline">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h2 class="card-title mb-0">Tabla de posiciones — Mayor</h2>
+                                    <div class="btn-group"><button class="btn btn-sm btn-success">Mayor</button><button class="btn btn-sm btn-outline-success">Intermedia</button></div>
+                                </div>
+                                <div class="card-body p-0 table-responsive">
+                                    <table class="table table-striped table-hover align-middle mb-0">
+                                        <thead class="table-light"><tr><th>#</th><th>Equipo</th><th class="text-center">PJ</th><th class="text-center">PG</th><th class="text-center">PE</th><th class="text-center">PP</th><th class="text-center">DG</th><th class="text-center">PTS</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><th>Real Deportivo Yojoa</th><td class="text-center">5</td><td class="text-center">4</td><td class="text-center">1</td><td class="text-center">0</td><td class="text-center">+9</td><td class="text-center fw-bold">13</td></tr>
+                                            <tr><td>2</td><th>Club Deportivo PSG</th><td class="text-center">5</td><td class="text-center">3</td><td class="text-center">1</td><td class="text-center">1</td><td class="text-center">+6</td><td class="text-center fw-bold">10</td></tr>
+                                            <tr><td>3</td><th>Municipal FC</th><td class="text-center">5</td><td class="text-center">3</td><td class="text-center">0</td><td class="text-center">2</td><td class="text-center">+2</td><td class="text-center fw-bold">9</td></tr>
+                                            <tr><td>4</td><th>Atlético Santa Cruz</th><td class="text-center">5</td><td class="text-center">2</td><td class="text-center">1</td><td class="text-center">2</td><td class="text-center">0</td><td class="text-center fw-bold">7</td></tr>
+                                            <tr><td>5</td><th>Club Deportivo Racing</th><td class="text-center">5</td><td class="text-center">1</td><td class="text-center">1</td><td class="text-center">3</td><td class="text-center">-7</td><td class="text-center fw-bold">4</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="card-footer small text-secondary">Victoria: 3 puntos — Empate: 1 punto — Desempate: diferencia de goles y goles a favor.</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card card-primary card-outline">
+                                <div class="card-header"><h2 class="card-title mb-0">Partidos programados</h2><span class="badge text-bg-primary ms-auto">Pendientes</span></div>
+                                <div class="card-body">
+                                    <div class="border-bottom py-2"><div class="small text-secondary">Jornada 4 — Mayor — 18/10/2026 15:00</div><div class="fw-semibold">Real Deportivo Yojoa vs Municipal FC</div><div class="small text-secondary">Estadio Alex Pineda Chacón</div></div>
+                                    <div class="border-bottom py-2"><div class="small text-secondary">Jornada 4 — Intermedia — 18/10/2026 17:00</div><div class="fw-semibold">FC Reparto vs Club Deportivo Sao Paulo</div><div class="small text-secondary">Estadio Alex Pineda Chacón</div></div>
+                                </div>
+                            </div>
+                            <div class="card card-secondary card-outline">
+                                <div class="card-header"><h2 class="card-title mb-0">Últimos resultados</h2></div>
+                                <div class="card-body">
+                                    <div class="border-bottom py-2"><div class="small text-secondary">Jornada 3 — Mayor</div><div class="d-flex justify-content-between"><span>Club Deportivo PSG</span><strong>2 - 1</strong><span>Atlético Santa Cruz</span></div></div>
+                                    <div class="border-bottom py-2"><div class="small text-secondary">Jornada 3 — Mayor</div><div class="d-flex justify-content-between"><span>Municipal FC</span><strong>0 - 0</strong><span>Club Deportivo Racing</span></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-12 col-xl-6">
+                            <div class="card card-primary card-outline h-100"><div class="card-header d-flex justify-content-between align-items-center"><h2 class="card-title mb-0">Liga Mayor</h2><a href="#" data-nav="equipos" class="btn btn-sm btn-outline-primary">Ver equipos</a></div>
+                                <div class="card-body"><div class="row row-cols-2 row-cols-md-3 g-3" id="grid-mayor"></div></div></div>
+                        </div>
+                        <div class="col-12 col-xl-6">
+                            <div class="card card-success card-outline h-100"><div class="card-header d-flex justify-content-between align-items-center"><h2 class="card-title mb-0">Liga Intermedia</h2><a href="#" data-nav="equipos" class="btn btn-sm btn-outline-success">Ver equipos</a></div>
+                                <div class="card-body"><div class="row row-cols-2 row-cols-md-3 g-3" id="grid-intermedia"></div></div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ---------- POSICIONES ---------- -->
+                <section class="screen" id="screen-posiciones">
+                    <div class="app-content-header"><h1 class="mb-1">Tabla de posiciones</h1><p class="text-secondary mb-0">Clasificación del torneo por categoría.</p></div>
+                    <div class="card card-success card-outline">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h2 class="card-title mb-0">Categoría Mayor</h2>
+                            <div class="btn-group"><button class="btn btn-sm btn-success">Mayor</button><button class="btn btn-sm btn-outline-success">Intermedia</button></div>
+                        </div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>#</th><th>Equipo</th><th class="text-center">PJ</th><th class="text-center">PG</th><th class="text-center">PE</th><th class="text-center">PP</th><th class="text-center">GF</th><th class="text-center">GC</th><th class="text-center">DG</th><th class="text-center">PTS</th></tr></thead>
+                                <tbody id="tabla-posiciones"></tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer text-secondary small"><strong>Puntuación:</strong> victoria 3 puntos, empate 1, derrota 0. Desempate: diferencia de goles y luego goles a favor.</div>
+                    </div>
+                </section>
+
+                <!-- ---------- PARTIDOS (público) ---------- -->
+                <section class="screen" id="screen-partidos">
+                    <div class="app-content-header"><h1 class="mb-1">Partidos y resultados</h1><p class="text-secondary mb-0">Calendario del torneo por jornada.</p></div>
+                    <div class="card">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <h2 class="card-title mb-0">Jornada 4</h2>
+                            <span class="badge text-bg-primary">Pendientes</span>
+                            <span class="badge text-bg-secondary ms-auto">Categoría: Mayor</span>
+                        </div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light"><tr><th>Fecha</th><th>Local</th><th class="text-center">Marcador</th><th>Visitante</th><th>Cancha</th><th>Estado</th></tr></thead>
+                                <tbody>
+                                    <tr><td>18/10/2026 15:00</td><td>Real Deportivo Yojoa</td><td class="text-center text-secondary">— : —</td><td>Municipal FC</td><td>Estadio Alex Pineda Chacón</td><td><span class="badge text-bg-warning">PENDIENTE</span></td></tr>
+                                    <tr><td>18/10/2026 17:00</td><td>Atlético Santa Cruz</td><td class="text-center text-secondary">— : —</td><td>Club Deportivo Racing</td><td>Estadio Alex Pineda Chacón</td><td><span class="badge text-bg-warning">PENDIENTE</span></td></tr>
+                                    <tr><td>19/10/2026 15:00</td><td>Club Deportivo PSG</td><td class="text-center fw-bold">2 : 1</td><td>FC Reparto</td><td>Estadio Alex Pineda Chacón</td><td><span class="badge text-bg-success">FINALIZADO</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ---------- EQUIPOS ---------- -->
+                <section class="screen" id="screen-equipos">
+                    <div class="app-content-header"><h1 class="mb-1">Equipos</h1><p class="text-secondary mb-0">Los clubes participantes de la Liga Arnaldo Chacón Soto.</p></div>
+                    <div class="card card-primary card-outline"><div class="card-header"><h2 class="card-title mb-0">Liga Mayor</h2></div><div class="card-body"><div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3" id="equipos-mayor"></div></div></div>
+                    <div class="card card-success card-outline"><div class="card-header"><h2 class="card-title mb-0">Liga Intermedia</h2></div><div class="card-body"><div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3" id="equipos-intermedia"></div></div></div>
+                </section>
+
+                <!-- ---------- CAMPEONES ---------- -->
+                <section class="screen" id="screen-campeones">
+                    <div class="app-content-header"><h1 class="mb-1">Equipos campeones</h1><p class="text-secondary mb-0">Archivo histórico de campeones, goleadores y porteros.</p></div>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                        <div class="col"><article class="card card-outline card-warning h-100"><div class="card-body text-center">
+                            <div class="text-uppercase text-secondary small fw-semibold">2025</div>
+                            <div class="display-6 text-warning">★</div>
+                            <h2 class="h5">Real Deportivo Yojoa</h2>
+                            <span class="badge text-bg-success">Mayor</span>
+                            <div class="mt-3 small text-secondary">Portero destacado</div><div class="fw-semibold">Luis Hernández</div>
+                            <div class="mt-3 small text-secondary">Goleador de la temporada</div><div class="fw-semibold">Carlos Mejía</div>
+                        </div></article></div>
+                        <div class="col"><article class="card card-outline card-warning h-100"><div class="card-body text-center">
+                            <div class="text-uppercase text-secondary small fw-semibold">2025</div>
+                            <div class="display-6 text-warning">★</div>
+                            <h2 class="h5">FC Reparto</h2>
+                            <span class="badge text-bg-success">Intermedia</span>
+                            <div class="mt-3 small text-secondary">Portero destacado</div><div class="fw-semibold">No registrado</div>
+                            <div class="mt-3 small text-secondary">Goleador de la temporada</div><div class="fw-semibold">José Amaya</div>
+                        </div></article></div>
+                    </div>
+                    <div class="card card-primary card-outline mt-4 admin-only d-none" id="campeones-admin">
+                        <div class="card-header"><h2 class="card-title mb-0">Archivar campeones y premios</h2></div>
+                        <div class="card-body"><div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-4"><label class="form-label">Temporada</label><input class="form-control" placeholder="Ej. 2026" /></div>
+                            <div class="col-12 col-md-4"><label class="form-label">Categoría</label><select class="form-select"><option>Mayor</option><option>Intermedia</option></select></div>
+                            <div class="col-12 col-md-4"><label class="form-label">Equipo campeón</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-6"><label class="form-label">Goleador</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-6"><label class="form-label">Portero destacado</label><input class="form-control" /></div>
+                            <div class="col-12"><button class="btn btn-primary">Guardar en el archivo histórico</button></div>
+                        </div></div>
+                    </div>
+                </section>
+
+                <!-- ---------- ALINEACIONES ---------- -->
+                <section class="screen" id="screen-alineaciones">
+                    <div class="app-content-header"><h1 class="mb-1">Alineaciones</h1><p class="text-secondary mb-0">La titularidad y la suplencia se definen para cada partido.</p></div>
+                    <div class="card"><div class="card-header"><h2 class="card-title mb-0">Elegir partido y equipo</h2></div>
+                        <div class="card-body"><div class="row g-3">
+                            <div class="col-12 col-md-4"><label class="form-label">Categoría y temporada</label><select class="form-select"><option>Mayor — 2026</option></select></div>
+                            <div class="col-12 col-md-5"><label class="form-label">Partido</label><select class="form-select"><option>J4 · RDY vs MFC</option></select></div>
+                            <div class="col-12 col-md-3"><label class="form-label">Equipo</label><select class="form-select"><option>Real Deportivo Yojoa</option></select></div>
+                        </div></div>
+                    </div>
+                    <div class="card card-success card-outline"><div class="card-header"><h2 class="card-title mb-0">Alineación del equipo</h2></div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light"><tr><th>Titular / suplente</th><th>Dorsal</th><th>Jugador</th><th>Posición</th><th>Portero</th></tr></thead>
+                                <tbody>
+                                    <tr><td><span class="badge text-bg-primary">TITULAR</span></td><td>1</td><td>Luis Hernández</td><td>Portero</td><td><i class="bi bi-check-circle-fill text-success"></i></td></tr>
+                                    <tr><td><span class="badge text-bg-primary">TITULAR</span></td><td>10</td><td>Carlos Mejía</td><td>Delantero</td><td></td></tr>
+                                    <tr><td><span class="badge text-bg-secondary">SUPLENTE</span></td><td>7</td><td>Andrés López</td><td>Mediocampista</td><td></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ---------- ADMIN: EQUIPOS ---------- -->
+                <section class="screen" id="screen-admin-equipos">
+                    <div class="app-content-header"><h1 class="mb-1">Administrar equipos</h1><p class="text-secondary mb-0">Agrega clubes y registra jugadores en su plantilla.</p></div>
+                    <div class="card card-primary card-outline"><div class="card-header"><h2 class="card-title mb-0">Agregar equipo</h2></div>
+                        <div class="card-body"><div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-3"><label class="form-label">Categoría y temporada</label><select class="form-select"><option>Mayor — 2026</option></select></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Código corto</label><input class="form-control" maxlength="10" placeholder="RDY" /></div>
+                            <div class="col-12 col-md-3"><label class="form-label">Nombre del club</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Representante</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Teléfono</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-6"><label class="form-label">O arrastra/selecciona una imagen del dispositivo</label>
+                                <div class="border border-2 border-secondary border-dashed rounded p-3 text-center">
+                                    <input type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif" />
+                                    <div class="small text-secondary mt-2">JPG, PNG o GIF. Máximo 3 MB.</div>
+                                </div>
+                            </div>
+                            <div class="col-12"><button class="btn btn-primary">Agregar equipo</button></div>
+                        </div></div>
+                    </div>
+                    <div class="card card-outline card-secondary"><div class="card-header"><h2 class="card-title mb-0">Plantilla del equipo</h2></div>
+                        <div class="card-body"><div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-4"><label class="form-label">Equipo</label><select class="form-select"><option>Real Deportivo Yojoa</option></select></div>
+                            <div class="col-12 col-md-3"><label class="form-label">Nombres</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-3"><label class="form-label">Apellidos</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-1"><label class="form-label">Dorsal</label><input class="form-control" type="number" min="1" max="99" /></div>
+                            <div class="col-12 col-md-1"><button class="btn btn-secondary">Agregar</button></div>
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-striped align-middle mb-0"><thead class="table-light"><tr><th>Dorsal</th><th>Nombres</th><th>Apellidos</th></tr></thead>
+                                <tbody><tr><td>1</td><td>Luis</td><td>Hernández</td></tr><tr><td>10</td><td>Carlos</td><td>Mejía</td></tr></tbody></table>
+                        </div></div>
+                    </div>
+                </section>
+
+                <!-- ---------- ADMIN: PARTIDOS ---------- -->
+                <section class="screen" id="screen-admin-partidos">
+                    <div class="app-content-header"><h1 class="mb-1">Partidos y resultados (administración)</h1><p class="text-secondary mb-0">Programa partidos y guarda marcadores.</p></div>
+                    <div class="card card-primary card-outline"><div class="card-header"><h2 class="card-title mb-0">Programar partido</h2></div>
+                        <div class="card-body"><div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-3"><label class="form-label">Categoría y temporada</label><select class="form-select"><option>Mayor — 2026</option></select></div>
+                            <div class="col-6 col-md-2"><label class="form-label">Jornada</label><select class="form-select"><option>4</option></select></div>
+                            <div class="col-6 col-md-2"><label class="form-label">Fecha y hora</label><input type="datetime-local" class="form-control" /></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Equipo local</label><select class="form-select"><option>Real Deportivo Yojoa</option></select></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Equipo visitante</label><select class="form-select"><option>Municipal FC</option></select></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Cancha</label><select class="form-select"><option>Estadio Alex Pineda Chacón</option></select></div>
+                            <div class="col-12"><button class="btn btn-primary">Guardar partido</button></div>
+                        </div></div>
+                    </div>
+                    <div class="card"><div class="card-header"><h2 class="card-title mb-0">Calendario y carga de marcadores</h2></div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light"><tr><th>Jornada</th><th>Fecha</th><th>Local</th><th>Visitante</th><th>Cancha</th><th>Estado</th><th>Marcador</th><th>Acción</th></tr></thead>
+                                <tbody>
+                                    <tr><td>4</td><td>18/10/2026 15:00</td><td>Real Deportivo Yojoa</td><td>Municipal FC</td><td>Estadio Alex Pineda Chacón</td><td><span class="badge text-bg-warning">PENDIENTE</span></td>
+                                        <td><div class="d-flex align-items-center gap-1"><input class="form-control form-control-sm" style="width:52px" /><span>:</span><input class="form-control form-control-sm" style="width:52px" /></div></td>
+                                        <td class="d-flex flex-column gap-1"><button class="btn btn-sm btn-success">Guardar resultado</button><button class="btn btn-sm btn-outline-primary">Editar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></td></tr>
+                                    <tr><td>3</td><td>11/10/2026 15:00</td><td>Club Deportivo PSG</td><td>FC Reparto</td><td>Estadio Alex Pineda Chacón</td><td><span class="badge text-bg-success">FINALIZADO</span></td>
+                                        <td class="fw-bold">2 : 1</td><td></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ---------- ADMIN: SANCIONES ---------- -->
+                <section class="screen" id="screen-admin-sanciones">
+                    <div class="app-content-header"><h1 class="mb-1">Sanciones</h1><p class="text-secondary mb-0">Registra tarjetas amarillas y rojas por partido.</p></div>
+                    <div class="card card-primary card-outline"><div class="card-header"><h2 class="card-title mb-0">Registrar tarjeta</h2></div>
+                        <div class="card-body"><div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-6"><label class="form-label">Categoría y temporada</label><select class="form-select"><option>Mayor — 2026</option></select></div>
+                            <div class="col-12 col-md-6"><label class="form-label">Partido</label><select class="form-select"><option>J3 · PSG vs FCR</option></select></div>
+                            <div class="col-12 col-md-4"><label class="form-label">Equipo</label><select class="form-select"><option>Club Deportivo PSG</option></select></div>
+                            <div class="col-12 col-md-4"><label class="form-label">Jugador</label><select class="form-select"><option>Carlos Mejía</option></select></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Tarjeta</label><select class="form-select"><option>Amarilla</option><option>Roja</option></select></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Minuto</label><input class="form-control" type="number" min="0" max="120" /></div>
+                            <div class="col-12"><label class="form-label">Observación (opcional)</label><input class="form-control" maxlength="500" /></div>
+                            <div class="col-12"><button class="btn btn-primary">Guardar sanción</button></div>
+                        </div></div>
+                    </div>
+                    <div class="card"><div class="card-header"><h2 class="card-title mb-0">Tarjetas registradas</h2></div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light"><tr><th>Jornada</th><th>Fecha</th><th>Partido</th><th>Equipo</th><th>Jugador</th><th>Tarjeta</th><th>Minuto</th><th>Observación</th></tr></thead>
+                                <tbody><tr><td>3</td><td>11/10/2026</td><td>PSG vs FCR</td><td>PSG</td><td>Carlos Mejía</td><td><span class="badge text-bg-warning">AMARILLA</span></td><td>34</td><td>—</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ---------- ADMIN: USUARIOS ---------- -->
+                <section class="screen" id="screen-admin-usuarios">
+                    <div class="app-content-header"><h1 class="mb-1">Usuarios</h1><p class="text-secondary mb-0">Solo el superadministrador crea cuentas.</p></div>
+                    <div class="card card-primary card-outline"><div class="card-header"><h2 class="card-title mb-0">Crear cuenta</h2></div>
+                        <div class="card-body"><div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-3"><label class="form-label">Nombre</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-3"><label class="form-label">Usuario</label><input class="form-control" /></div>
+                            <div class="col-12 col-md-3"><label class="form-label">Contraseña (mínimo 10 caracteres)</label><input class="form-control" type="password" /></div>
+                            <div class="col-12 col-md-2"><label class="form-label">Rol</label><select class="form-select"><option>Administrador</option><option>Usuario</option></select></div>
+                            <div class="col-12 col-md-1"><button class="btn btn-primary">Crear</button></div>
+                        </div></div>
+                    </div>
+                    <div class="card"><div class="card-header"><h2 class="card-title mb-0">Cuentas registradas</h2></div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light"><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Activo</th><th>Creado</th></tr></thead>
+                                <tbody><tr><td>Administrador General</td><td>admin</td><td><span class="badge text-bg-danger">SUPERADMINISTRADOR</span></td><td>Sí</td><td>01/01/2026</td></tr>
+                                    <tr><td>María López</td><td>mlopez</td><td><span class="badge text-bg-primary">ADMINISTRADOR</span></td><td>Sí</td><td>15/02/2026</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+        <footer class="app-footer"><strong>Liga de fútbol Arnaldo Chacón Soto</strong> — Prototipo de referencia</footer>
+    </main>
+</div>
+
+<span class="badge text-bg-dark proto-badge"><i class="bi bi-easel"></i> PROTOTIPO</span>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../SistemaLigaChacon/Vistas/js/adminlte.js"></script>
+<script>
+    // ---- Datos de ejemplo (coinciden con la semilla del script SQL) ----
+    const equipos = [
+        { codigo: 'RDY', nombre: 'Real Deportivo Yojoa' },
+        { codigo: 'RG', nombre: 'Club Deportivo Racing' },
+        { codigo: 'FCR', nombre: 'FC Reparto' },
+        { codigo: 'MFC', nombre: 'Municipal FC' },
+        { codigo: 'ASC', nombre: 'Atlético Santa Cruz' },
+        { codigo: 'PSGC', nombre: 'Club Deportivo PSG' },
+        { codigo: 'ASA', nombre: 'Atlético San Antonio' },
+        { codigo: 'CDI', nombre: 'Club Deportivo Independiente' },
+        { codigo: 'CDEC', nombre: 'Real Deportivo El Cajón' },
+        { codigo: 'SPFC', nombre: 'Club Deportivo Sao Paulo' }
+    ];
+
+    const cresta = (e) => `
+        <div class="col"><article class="card card-outline card-success h-100"><div class="card-body text-center">
+            <div class="crest"><span class="badge text-bg-success badge-codigo">${e.codigo}</span></div>
+            <h3 class="h6 mt-2 mb-0">${e.nombre}</h3>
+        </div></article></div>`;
+
+    document.getElementById('grid-mayor').innerHTML = equipos.slice(0, 5).map(e =>
+        `<div class="col"><article class="card h-100 mb-0"><div class="card-body text-center"><div class="crest"><span class="badge text-bg-primary badge-codigo">${e.codigo}</span></div><div class="small fw-semibold mt-2">${e.nombre}</div></div></article></div>`).join('');
+    document.getElementById('grid-intermedia').innerHTML = equipos.slice(5).map(e =>
+        `<div class="col"><article class="card h-100 mb-0"><div class="card-body text-center"><div class="crest"><span class="badge text-bg-success badge-codigo">${e.codigo}</span></div><div class="small fw-semibold mt-2">${e.nombre}</div></div></article></div>`).join('');
+    document.getElementById('equipos-mayor').innerHTML = equipos.slice(0, 5).map(cresta).join('');
+    document.getElementById('equipos-intermedia').innerHTML = equipos.slice(5).map(cresta).join('');
+
+    const posiciones = [
+        ['Real Deportivo Yojoa', 5, 4, 1, 0, 13, 4, 13],
+        ['Club Deportivo PSG', 5, 3, 1, 1, 10, 4, 10],
+        ['Municipal FC', 5, 3, 0, 2, 8, 6, 9],
+        ['Atlético Santa Cruz', 5, 2, 1, 2, 7, 7, 7],
+        ['Club Deportivo Racing', 5, 1, 1, 3, 5, 12, 4],
+        ['FC Reparto', 5, 1, 1, 3, 4, 11, 4]
+    ];
+    document.getElementById('tabla-posiciones').innerHTML = posiciones.map((p, i) =>
+        `<tr><td>${i + 1}</td><th>${p[0]}</th><td class="text-center">${p[1]}</td><td class="text-center">${p[2]}</td><td class="text-center">${p[3]}</td><td class="text-center">${p[4]}</td><td class="text-center">${p[5]}</td><td class="text-center">${p[6]}</td><td class="text-center">${p[5] - p[6] > 0 ? '+' : ''}${p[5] - p[6]}</td><td class="text-center fw-bold">${p[7]}</td></tr>`).join('');
+
+    // ---- Navegación entre pantallas ----
+    function mostrar(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('screen-' + id);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.sidebar-menu .nav-link').forEach(a => a.classList.remove('active'));
+        document.querySelectorAll('.sidebar-menu .nav-link[data-nav="' + id + '"]').forEach(a => a.classList.add('active'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.addEventListener('click', (ev) => {
+        const link = ev.target.closest('[data-nav]');
+        if (!link) return;
+        ev.preventDefault();
+        mostrar(link.getAttribute('data-nav'));
+    });
+
+    // ---- Simulación de roles ----
+    const adminIds = ['admin-equipos', 'admin-partidos', 'admin-sanciones'];
+    function aplicarRol(rol) {
+        const esAdmin = rol === 'administrador' || rol === 'super';
+        const esSuper = rol === 'super';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('d-none', !esAdmin));
+        document.querySelectorAll('.super-only').forEach(el => el.classList.toggle('d-none', !esSuper));
+        document.getElementById('usuarioActual').textContent =
+            rol === 'visitante' ? 'Invitado' :
+            rol === 'usuario' ? 'Usuario de consulta' :
+            rol === 'administrador' ? 'Administrador' : 'Superadministrador';
+        // Si el rol deja de tener acceso a la pantalla actual, volver a Inicio.
+        const activa = document.querySelector('.screen.active');
+        if (activa && !esAdmin && adminIds.some(id => activa.id === 'screen-' + id)) mostrar('inicio');
+        if (activa && !esSuper && activa.id === 'screen-admin-usuarios') mostrar('inicio');
+    }
+    document.getElementById('rolSelector').addEventListener('change', e => aplicarRol(e.target.value));
+    aplicarRol('visitante');
+</script>
+</body>
+</html>

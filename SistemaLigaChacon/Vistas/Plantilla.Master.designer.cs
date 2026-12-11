@@ -86,9 +86,23 @@ namespace SistemaLigaChacon.Vistas
         /// </remarks>
         protected global::System.Web.UI.WebControls.PlaceHolder phAdminMenu;
 
+        /// <summary>
+        /// Control phAdminEquipos.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.PlaceHolder phAdminEquipos;
+
+        /// <summary>
+        /// Control phAdminTorneo.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.PlaceHolder phAdminTorneo;
-        protected global::System.Web.UI.WebControls.PlaceHolder phAdminSanciones;
 
         /// <summary>
         /// Control lnkAdminPartidos.
@@ -98,6 +112,15 @@ namespace SistemaLigaChacon.Vistas
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HyperLink lnkAdminPartidos;
+
+        /// <summary>
+        /// Control phAdminSanciones.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phAdminSanciones;
 
         /// <summary>
         /// Control phAdminUsuarios.

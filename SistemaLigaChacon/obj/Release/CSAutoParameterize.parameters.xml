@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<parameters>
+  <parameter name="LigaArnaldoChacon-Web.config Connection String" description="LigaArnaldoChacon Cadena de conexión que usa la aplicación en web.config para obtener acceso a la base de datos." defaultValue="Data Source=sql5113.site4now.net,1433;Initial Catalog=db_ad1f75_ligachacondb;User ID=db_ad1f75_ligachacondb_admin;Password=JERM|220405|;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=True;" tags="SqlConnectionString">
+    <parameterEntry kind="XmlFile" scope="C:\\Users\\Usuario\\Escritorio\\Programas\\Proyectos\\TODOS\ LOS\ PROYECTOS\\SistemaLigaChacon\\SistemaLigaChacon\\obj\\Release\\Package\\PackageTmp\\Web\.config$" match="/configuration/connectionStrings/add[@name='LigaArnaldoChacon']/@connectionString" />
+  </parameter>
+</parameters>

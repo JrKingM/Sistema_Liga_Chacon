@@ -1,6 +1,6 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Plantilla.master.cs" Inherits="SistemaLigaChacon.Vistas.Plantilla" %>
 
-<!DOCTYPE html>
+<!DOCTYPE html charset="utf-8">
 
 <html lang="es">
 <head runat="server">
